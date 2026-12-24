@@ -88,9 +88,21 @@ for Blackwell and newer devices. This is query-behavior evidence, not measured
 collective bandwidth or a reason to reinstall the runtime. The newer
 `--dataRate` query accounts for FEC overhead, but must not be assumed available
 when installed help omits it. No clocks, modes, widths or counters need changing
-for discovery. `hardware-profile --topology` still captures the matrix only;
-attach these optional raw observations separately instead of treating them as
-automatically parsed `handoff --rates` evidence.
+for discovery. `hardware-profile --topology` captures the matrix only. To include
+passive per-link status and remote PCI observations for one exact UUID, use:
+
+```sh
+python scripts/kernel_opt.py hardware-profile inspect --nvlink GPU-<exact-UUID> \
+  --output runs/new-card/profile.json
+```
+
+This opt-in checks the management inventory before and after the queries and
+retains tool version, installed help and command outputs. Unsupported text or an
+identity mismatch stays unknown. It does not set controls or read/reset traffic
+counters. The handoff summarizes reported links; per-link rates retain their
+original units in the JSON. Placeholder remote PCI addresses remain null, and
+even a real PCI address does not establish a GPU peer. These observations never
+become automatic `handoff --rates` evidence or an aggregate throughput bound.
 
 The older `hardware-discover` tool can compile its CUDA device-property helper;
 it is not required for this first-layer handoff.

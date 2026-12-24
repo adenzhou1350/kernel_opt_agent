@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -39,6 +40,28 @@ def model():
 
 
 class HardwareProfileTests(unittest.TestCase):
+    def test_inspect_nvlink_requires_opt_in_and_forwards_exact_uuid(self):
+        uuid = "GPU-00000000-1111-2222-3333-444444444444"
+        data = {"status": "OBSERVED", "devices": [{"index": 2, "uuid": uuid}]}
+        with (
+            patch("hardware_probe.inspect_nvidia", return_value=data),
+            patch(
+                "hardware_nvlink.inspect_nvlink", return_value={"status": "UNAVAILABLE"}
+            ) as probe,
+        ):
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(profile.main(["inspect"]), 0)
+            self.assertNotIn("nvlink", json.loads(output.getvalue()))
+            probe.assert_not_called()
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(profile.main(["inspect", "--nvlink", uuid]), 0)
+            probe.assert_called_once_with(data["devices"], uuid)
+            self.assertEqual(
+                json.loads(output.getvalue())["nvlink"]["status"], "UNAVAILABLE"
+            )
+
     def test_known_bound_and_reference_are_separate(self):
         data = model()
         original = copy.deepcopy(data)
