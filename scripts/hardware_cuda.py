@@ -53,6 +53,7 @@ ATTRIBUTES = {
     "cooperative_launch": (95, "COOPERATIVE_LAUNCH"),
     "shared_memory_per_block_optin_bytes": (97, "MAX_SHARED_MEMORY_PER_BLOCK_OPTIN"),
     "max_blocks_per_sm": (106, "MAX_BLOCKS_PER_MULTIPROCESSOR"),
+    "reserved_shared_memory_per_block_bytes": (111, "RESERVED_SHARED_MEMORY_PER_BLOCK"),
     "cluster_launch": (120, "CLUSTER_LAUNCH"),
 }
 

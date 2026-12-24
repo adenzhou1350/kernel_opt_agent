@@ -79,6 +79,44 @@ class HardwareHandoffTests(unittest.TestCase):
             data or snapshot(), profile_sha256="a" * 64, device_uuid="GPU-b", **kwargs
         )
 
+    def test_block_resource_limits_are_separate_facts_not_occupancy(self):
+        data = snapshot()
+        limits = {
+            "shared_memory_per_block_bytes": 49152,
+            "shared_memory_per_block_optin_bytes": 232448,
+            "reserved_shared_memory_per_block_bytes": 1024,
+            "registers_per_block": 65536,
+            "max_blocks_per_sm": 32,
+        }
+        data["cuda_driver"]["devices"][0]["attributes"].update(limits)
+        before = copy.deepcopy(data)
+        report = self.report(data)
+        facts = {row["id"]: row for row in report["capacity_facts"]}
+        for key, value in limits.items():
+            self.assertEqual(facts[key]["value"], value)
+            self.assertEqual(facts[key]["basis"], "queried CUDA device attribute")
+        self.assertIn("Default", facts["shared_memory_per_block_bytes"]["label"])
+        self.assertIn("Opt-in", facts["shared_memory_per_block_optin_bytes"]["label"])
+        self.assertEqual(data, before)
+        markdown = handoff.render_handoff(report)
+        self.assertIn("| Opt-in shared memory limit per block | 232448 | bytes |", markdown)
+        self.assertIn("| Driver-reserved shared memory per block | 1024 | bytes |", markdown)
+        self.assertIn("not a kernel's configured dynamic allocation", markdown)
+        self.assertNotIn("occupancy", report)
+
+    def test_missing_block_limits_are_not_inferred_from_other_capacities(self):
+        data = snapshot()
+        data["cuda_driver"]["devices"][0]["attributes"].update({
+            "shared_memory_per_sm_bytes": 233472,
+            "shared_memory_per_block_bytes": 49152,
+        })
+        facts = {row["id"]: row for row in self.report(data)["capacity_facts"]}
+        for key in ("shared_memory_per_block_optin_bytes",
+                    "reserved_shared_memory_per_block_bytes", "registers_per_block",
+                    "max_blocks_per_sm"):
+            self.assertIsNone(facts[key]["value"])
+            self.assertEqual(facts[key]["basis"], "unknown")
+
     def test_nvlink_metadata_stays_separate_from_supplied_performance_rates(self):
         data = snapshot()
         data["nvlink"] = {

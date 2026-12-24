@@ -38,6 +38,15 @@ Use `handoff --format json` for a programmatic consumer.
   kernel and does not compile or import Torch. It queries SM count, warp width,
   L2, shared-memory/register limits, thread/block limits, memory bus width,
   reported clocks and selected capability flags. Missing attributes remain null.
+- The briefing separates the default and opt-in shared-memory block limits,
+  driver-reserved shared memory per block, registers per block, and the resident
+  block limit per SM. The opt-in device ceiling is not the function's configured
+  dynamic-memory allowance: its static plus requested dynamic memory must fit
+  that ceiling. Occupancy also depends on the compiled kernel, allocation
+  granularity and resource coupling. See the versioned
+  [device attributes](https://docs.nvidia.com/cuda/archive/12.5.1/cuda-driver-api/group__CUDA__TYPES.html)
+  and [function attributes](https://docs.nvidia.com/cuda/archive/12.5.1/cuda-driver-api/group__CUDA__EXEC.html).
+  This inventory does not set function attributes or calculate occupancy.
 - `--topology` queries `nvidia-smi topo -m`, checking GPU index/UUID identities
   before and after. It reports GPU/NIC relationship labels and available CPU/NUMA
   affinities, not link throughput. NIC labels are not independently verified

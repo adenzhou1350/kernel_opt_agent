@@ -127,13 +127,14 @@ class HardwareCudaTests(unittest.TestCase):
         self.assertIsNone(result["evidence"]["loaded_library_paths"])
 
     def test_optional_failures_retain_other_attributes_and_devices(self):
-        driver = fake_driver(failures={120: 1, 97: 801, "cuDeviceTotalMem_v2": 801})
+        driver = fake_driver(failures={120: 1, 97: 801, 111: 801, "cuDeviceTotalMem_v2": 801})
         result = self.worker(driver)
         device = result["devices"][0]
         self.assertEqual(result["status"], "OBSERVED")
         self.assertIsNone(device["memory_total_bytes"])
         self.assertIsNone(device["attributes"]["cluster_launch"])
         self.assertIsNone(device["attributes"]["shared_memory_per_block_optin_bytes"])
+        self.assertIsNone(device["attributes"]["reserved_shared_memory_per_block_bytes"])
         self.assertEqual(device["attributes"]["registers_per_sm"], 1090)
         self.assertTrue(
             any(
@@ -142,6 +143,26 @@ class HardwareCudaTests(unittest.TestCase):
             )
         )
         self.assertEqual(driver.cuDeviceGetAttribute.call_count, len(cuda.ATTRIBUTES))
+
+    def test_driver_reservation_uses_driver_enum_and_preserves_zero(self):
+        driver = fake_driver()
+        original = driver.cuDeviceGetAttribute.side_effect
+
+        def attribute(pointer, identifier, handle):
+            if identifier == 111:
+                pointer._obj.value = 0
+                return 0
+            return original(pointer, identifier, handle)
+
+        driver.cuDeviceGetAttribute.side_effect = attribute
+        result = self.worker(driver)
+        key = "reserved_shared_memory_per_block_bytes"
+        self.assertEqual(result["evidence"]["attribute_ids"][key], 111)
+        self.assertEqual(result["evidence"]["attribute_names"][key],
+                         "CU_DEVICE_ATTRIBUTE_RESERVED_SHARED_MEMORY_PER_BLOCK")
+        self.assertEqual(result["devices"][0]["attributes"][key], 0)
+        self.assertEqual(sum(call.args[1] == 111 for call in
+                             driver.cuDeviceGetAttribute.call_args_list), 1)
 
     def test_missing_optional_symbol_and_driver_version_do_not_hide_devices(self):
         driver = fake_driver(failures={"cuDriverGetVersion": 801, "cuDeviceGetName": 1})
@@ -288,6 +309,7 @@ class HardwareCudaTests(unittest.TestCase):
             "COOPERATIVE_LAUNCH": 95,
             "MAX_SHARED_MEMORY_PER_BLOCK_OPTIN": 97,
             "MAX_BLOCKS_PER_MULTIPROCESSOR": 106,
+            "RESERVED_SHARED_MEMORY_PER_BLOCK": 111,
             "CLUSTER_LAUNCH": 120,
         }
         self.assertEqual(
