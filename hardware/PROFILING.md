@@ -74,6 +74,19 @@ Use `handoff --format json` for a programmatic consumer.
   Discovery does not grant privileges or change driver policy, services or
   device permissions on shared machines.
 
+The optional `ncu-probe` executes its supplied target and therefore requires
+the usual reviewed workload and live GPU admission; discovery never calls it.
+Its v2 result requires actual raw CSV rows for all three requested metrics on
+the same reached kernel before reporting `AVAILABLE`. A zero exit, a runner
+success message or a header without observations remains `INCONCLUSIVE`;
+`ERR_NVGPUCTRPERM` remains `DENIED`. Historical v1 `AVAILABLE` did not require
+rows and must not be reused as that proof. It requests no clock locking or cache
+flush and uses dynamic Tensor Core boost state; an unsupported tool option is
+inconclusive, not a reason to reinstall or change host policy. A result is neither
+a stable performance measurement nor blanket permission for other counters,
+devices or later executions. Inspect its recorded
+status and original output; writing a report successfully is not a counter pass.
+
 The topology parser accepts color-only ANSI decoration and common mlx5/irdma
 NIC names, preserves the raw output, and gives the matrix query up to 10 seconds
 (identity queries stay bounded at 2 seconds). Unsupported terminal controls,
