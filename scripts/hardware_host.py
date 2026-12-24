@@ -35,6 +35,7 @@ def inspect_host(
     *,
     proc_root=Path("/proc/driver/nvidia"),
     sys_root=Path("/sys"),
+    process_status_path=Path("/proc/self/status"),
     platform=None,
 ):
     result = {
@@ -52,6 +53,30 @@ def inspect_host(
         )
         return result
     result["kernel_driver"] = read_text(proc_root / "version")
+    # Passive hints only: root in a container does not imply profiling access.
+    # R610+ can grant access through NVIDIA device capabilities independently
+    # of the legacy admin-only flag. Never turn these observations into a pass.
+    params = read_text(proc_root / "params") or ""
+    status = read_text(process_status_path) or ""
+    admin = re.findall(r"^RmProfilingAdminOnly:([^\n]*)$", params, re.MULTILINE)
+    admin_only = admin[0].strip() if len(admin) == 1 else ""
+    caps = re.findall(r"^CapEff:([^\n]*)$", status, re.MULTILINE)
+    mask = caps[0].strip() if len(caps) == 1 else ""
+    effective = int(mask, 16) if re.fullmatch(r"[0-9a-fA-F]{1,16}", mask) else None
+    result["profiling"] = {
+        "counter_access": "UNVERIFIED",
+        "admin_only": bool(int(admin_only)) if admin_only in ("0", "1") else None,
+        "cap_sys_admin_effective": bool(effective & (1 << 21))
+        if effective is not None else None,
+        "cap_perfmon_effective": bool(effective & (1 << 38))
+        if effective is not None else None,
+        "params_path": str(proc_root / "params"),
+        "process_status_path": str(process_status_path),
+        "scope": "Capture process only; child privileges, namespaces, device grants and native counter acquisition are not verified.",
+    }
+    result["unknowns"].append(
+        "Profiling counter access remains unverified. Check permissions in the actual execution environment before tool installation or a counter-dependent experiment; tool availability is not permission. NVIDIA R610+ device grants are not captured by the legacy admin-only flag. Do not alter shared driver policy to complete discovery."
+    )
     for device in devices:
         bus = pci_address(device.get("pci_bus_id"))
         row = {
@@ -124,6 +149,7 @@ def inspect_host(
         )
     if (
         result["kernel_driver"]
+        or admin_only in ("0", "1")
         or result["rdma_ports"]
         or any(
             row["kernel_uuid"]

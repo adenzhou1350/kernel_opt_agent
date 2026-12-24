@@ -61,6 +61,18 @@ Use `handoff --format json` for a programmatic consumer.
   kernel/user-space UUID difference is a mapping question (for example a proxy
   or partition), not proof of a broken device. Keep the runtime observations,
   but resolve the mapping before calling them physical-card capacities.
+- Linux host metadata also records the legacy `RmProfilingAdminOnly` flag and
+  the capture process's effective `CAP_SYS_ADMIN`/`CAP_PERFMON` bits. This is an
+  early permission hint, not proof of counter access: a container's root may
+  lack those capabilities, child privileges can differ, and NVIDIA R610+ can
+  grant profiling through separate device capabilities. Missing fields stay
+  unknown; Windows is not inspected through procfs. Before installing a profiler
+  or launching a counter-dependent experiment, check the actual execution
+  environment. An installed `ncu` or a successful numerical test does not prove
+  counter permission. See NVIDIA's
+  [permission guidance](https://developer.nvidia.com/ERR_NVGPUCTRPERM).
+  Discovery does not grant privileges or change driver policy, services or
+  device permissions on shared machines.
 
 The topology parser accepts color-only ANSI decoration and common mlx5/irdma
 NIC names, preserves the raw output, and gives the matrix query up to 10 seconds

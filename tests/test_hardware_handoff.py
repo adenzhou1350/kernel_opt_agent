@@ -104,6 +104,25 @@ class HardwareHandoffTests(unittest.TestCase):
         self.assertIn("not a kernel's configured dynamic allocation", markdown)
         self.assertNotIn("occupancy", report)
 
+    def test_process_permission_observations_survive_handoff_without_access_claim(self):
+        data = snapshot()
+        data["host_metadata"] = {
+            "profiling": {
+                "counter_access": "UNVERIFIED",
+                "admin_only": True,
+                "cap_sys_admin_effective": False,
+                "cap_perfmon_effective": False,
+                "scope": "Capture process only",
+            },
+        }
+        before = copy.deepcopy(data)
+        report = self.report(data)
+        self.assertEqual(report["host_profiling_observations"], data["host_metadata"]["profiling"])
+        self.assertEqual(report["host_profiling_observations"]["counter_access"], "UNVERIFIED")
+        self.assertIn('"cap_perfmon_effective": false', handoff.render_handoff(report))
+        self.assertEqual(data, before)
+        self.assertEqual(self.report()["host_profiling_observations"], {})
+
     def test_missing_block_limits_are_not_inferred_from_other_capacities(self):
         data = snapshot()
         data["cuda_driver"]["devices"][0]["attributes"].update({

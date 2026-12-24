@@ -250,6 +250,7 @@ def build_handoff(profile, *, profile_sha256, device_uuid=None, rates=None):
         "management_observations": copy.deepcopy(smi),
         "host_device_observations": copy.deepcopy(host_device),
         "host_kernel_driver_observation": host.get("kernel_driver"),
+        "host_profiling_observations": copy.deepcopy(host.get("profiling", {})),
         "host_rdma_port_observations": copy.deepcopy(host.get("rdma_ports", [])),
         "cuda_driver_version": driver.get("driver_version"),
         "cuda_visible_devices": driver.get("environment", {}).get(
@@ -389,6 +390,7 @@ def render_handoff(report):
             "management_observations",
             "host_device_observations",
             "host_kernel_driver_observation",
+            "host_profiling_observations",
             "host_rdma_port_observations",
             "cuda_driver_version",
             "cuda_visible_devices",
