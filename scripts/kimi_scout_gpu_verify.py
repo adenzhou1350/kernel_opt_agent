@@ -40,25 +40,30 @@ MARKER = "KIMI_GPU_VERIFY_RESULT="
 SCOPE = "OWNER_REVIEWED_SINGLE_MODULE_GPU_SCREEN_NOT_UPSTREAM_SUITE"
 UUID_RE = r"GPU-[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
 HARNESS = f"""import json, sys, unittest
-import torch
-expected, inputs = sys.argv[1:]
-if torch.cuda.device_count() != 1:
-    raise RuntimeError("expected exactly one visible CUDA device")
-actual = str(getattr(torch.cuda.get_device_properties(0), "uuid", ""))
-if actual.lower().removeprefix("gpu-") != expected.lower().removeprefix("gpu-"):
-    raise RuntimeError("visible CUDA UUID does not match selected UUID: " + actual)
-torch.cuda.set_device(0)
-total_mib = torch.cuda.get_device_properties(0).total_memory / (1024 * 1024)
-torch.cuda.set_per_process_memory_fraction(min(0.25, {MAX_TORCH_ALLOC_MIB} / total_mib), 0)
-torch.set_num_threads(1)
-sys.path.insert(0, inputs)
-suite = unittest.defaultTestLoader.discover(inputs, pattern="test_subject.py")
-result = unittest.TextTestRunner(verbosity=2).run(suite)
-torch.cuda.synchronize()
-report = dict(uuid=actual, tests_run=result.testsRun, skipped=len(result.skipped),
-              failures=len(result.failures), errors=len(result.errors))
-print("KIMI_GPU_VERIFY_RESULT=" + json.dumps(report), flush=True)
-sys.exit(0 if result.wasSuccessful() and result.testsRun >= 2 and not result.skipped else 1)
+
+def main():
+    import torch
+    expected, inputs = sys.argv[1:]
+    if torch.cuda.device_count() != 1:
+        raise RuntimeError("expected exactly one visible CUDA device")
+    actual = str(getattr(torch.cuda.get_device_properties(0), "uuid", ""))
+    if actual.lower().removeprefix("gpu-") != expected.lower().removeprefix("gpu-"):
+        raise RuntimeError("visible CUDA UUID does not match selected UUID: " + actual)
+    torch.cuda.set_device(0)
+    total_mib = torch.cuda.get_device_properties(0).total_memory / (1024 * 1024)
+    torch.cuda.set_per_process_memory_fraction(min(0.25, {MAX_TORCH_ALLOC_MIB} / total_mib), 0)
+    torch.set_num_threads(1)
+    sys.path.insert(0, inputs)
+    suite = unittest.defaultTestLoader.discover(inputs, pattern="test_subject.py")
+    result = unittest.TextTestRunner(verbosity=2).run(suite)
+    torch.cuda.synchronize()
+    report = dict(uuid=actual, tests_run=result.testsRun, skipped=len(result.skipped),
+                  failures=len(result.failures), errors=len(result.errors))
+    print("KIMI_GPU_VERIFY_RESULT=" + json.dumps(report), flush=True)
+    sys.exit(0 if result.wasSuccessful() and result.testsRun >= 2 and not result.skipped else 1)
+
+if __name__ == "__main__":
+    main()
 """
 
 
@@ -437,6 +442,7 @@ def run_arm(data, test, gpu_uuid):
             "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
             "OMP_NUM_THREADS": "1",
             "MKL_NUM_THREADS": "1",
+            "TORCHINDUCTOR_COMPILE_THREADS": "1",
         }
         try:
             return run_process(

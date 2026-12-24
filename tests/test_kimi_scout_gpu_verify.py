@@ -7,6 +7,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import textwrap
 import types
 import unittest
 from contextlib import nullcontext
@@ -219,6 +220,7 @@ class ProcessTests(unittest.TestCase):
             self.assertNotIn("LD_PRELOAD", environment)
             self.assertNotIn("PYTHONPATH", environment)
             self.assertEqual(environment["HOME"], str(cwd))
+            self.assertEqual(environment["TORCHINDUCTOR_COMPILE_THREADS"], "1")
             return arm_result()
 
         with (
@@ -477,7 +479,7 @@ class HarnessTests(unittest.TestCase):
                 mock.patch.object(unittest.defaultTestLoader, "discover") as discover,
             ):
                 with self.assertRaises(RuntimeError):
-                    exec(verify.HARNESS, {})  # noqa: S102 - Execute only our constant harness with mocked Torch.
+                    exec(verify.HARNESS, {"__name__": "__main__"})  # noqa: S102 - Execute only our constant harness with mocked Torch.
                 discover.assert_not_called()
                 torch.cuda.set_per_process_memory_fraction.assert_not_called()
 
@@ -503,11 +505,87 @@ class HarnessTests(unittest.TestCase):
             mock.patch.object(unittest.TextTestRunner, "run", return_value=result),
             self.assertRaises(SystemExit) as stopped,
         ):
-            exec(verify.HARNESS, {})  # noqa: S102 - Execute only our constant harness with mocked Torch.
+            exec(verify.HARNESS, {"__name__": "__main__"})  # noqa: S102 - Execute only our constant harness with mocked Torch.
         self.assertEqual(stopped.exception.code, 0)
         self.assertEqual(
             json.loads(output.getvalue().split(verify.MARKER)[1])["tests_run"], 2
         )
+
+
+    def test_spawn_worker_does_not_reimport_torch_or_rerun_the_harness(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            audit = root / "torch-imports.log"
+            (root / "torch.py").write_text(textwrap.dedent(f"""
+                import os
+                from pathlib import Path
+                from types import SimpleNamespace
+                with Path({str(audit)!r}).open("a") as stream:
+                    stream.write(str(os.getpid()) + "\\n")
+                cuda = SimpleNamespace(
+                    device_count=lambda: 1,
+                    get_device_properties=lambda index: SimpleNamespace(
+                        uuid={GPU!r}, total_memory=32768 * 1024 * 1024),
+                    set_device=lambda index: None,
+                    set_per_process_memory_fraction=lambda fraction, index: None,
+                    synchronize=lambda: None)
+                set_num_threads = lambda count: None
+            """))
+            inputs = root / "input"
+            inputs.mkdir()
+            (inputs / "subject.py").write_text("VALUE = 17\n")
+            (inputs / "test_subject.py").write_text(textwrap.dedent("""
+                import multiprocessing
+                import sys
+                import unittest
+                from pathlib import Path
+                import subject
+
+                def child(connection):
+                    connection.send("torch" in sys.modules)
+                    connection.close()
+
+                class SpawnTests(unittest.TestCase):
+                    def test_worker_import_is_inert(self):
+                        ctx = multiprocessing.get_context("spawn")
+                        receiver, sender = ctx.Pipe(duplex=False)
+                        process = ctx.Process(target=child, args=(sender,))
+                        process.start()
+                        sender.close()
+                        try:
+                            self.assertTrue(receiver.poll(10))
+                            self.assertFalse(receiver.recv())
+                            process.join(5)
+                            self.assertEqual(process.exitcode, 0)
+                        finally:
+                            receiver.close()
+                            if process.is_alive():
+                                process.terminate()
+                                process.join(5)
+                            process.close()
+
+                    def test_subject_is_the_selected_private_copy(self):
+                        self.assertEqual(subject.VALUE, 17)
+                        self.assertEqual(Path(subject.__file__).resolve(),
+                                         Path(__file__).with_name("subject.py"))
+            """))
+            harness = root / "harness.py"
+            harness.write_text(verify.HARNESS)
+            driver = root / "driver.py"
+            driver.write_text(
+                "import runpy, sys\n"
+                "sys.path.insert(0, sys.argv.pop(1))\n"
+                "harness = sys.argv.pop(1)\n"
+                "runpy.run_path(harness, run_name='__main__')\n"
+            )
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", str(driver), str(root),
+                 str(harness), GPU, str(inputs)],
+                capture_output=True, text=True, timeout=25, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.count(verify.MARKER), 1)
+            self.assertEqual(len(audit.read_text().splitlines()), 1)
 
 
 class SequenceTests(unittest.TestCase):
