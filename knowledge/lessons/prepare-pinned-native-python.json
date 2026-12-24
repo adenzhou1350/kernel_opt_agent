@@ -1,0 +1,26 @@
+{
+  "id": "prepare-pinned-native-python",
+  "title": "Prepare actual Python roots before freezing a native judge environment",
+  "applies_when": "A native evaluator fingerprints Python and its toolchain, especially KDA NativeExecutor with pin_environment=True; construction is unexpectedly expensive or a syntax/import child causes environment drift.",
+  "lesson": "Inspect the selected interpreter's sys.prefix, sys.base_prefix and import roots before GPU allocation. A venv may still make a shared base prefix part of the original verifier's scan. Prefer a deliberately prepared task-private interpreter when useful, while retaining all referenced dependency roots and original checks. Finish installation, imports and any needed bytecode preparation in owned directories before pinning. Exercise the evaluator's actual child flags: Python -I ignores PYTHON* environment variables, so a parent PYTHONDONTWRITEBYTECODE setting alone does not freeze child imports. Explicit compileall targets can prepare private caches before pinning; verify the manifest again after syntax checks and actual evaluation.",
+  "avoid_when": "Do not disable pinning, exclude dependencies or ignore new files to obtain a pass. Do not compile or rewrite a shared base installation. A prepared venv is not an independent sandbox, a reproduction of the project's default locked workspace, or evidence of kernel speedup. Precompilation does not prove every future lazy import will be stable; retain failures and use the actual evaluator path.",
+  "evidence": [
+    {
+      "url": "https://github.com/NVlabs/kda/blob/0fdb470214e5ffe2e299f7b915c5a637dbbbd1ce/src/kda/backends/native.py",
+      "note": "This pinned implementation collects sys.prefix, sys.base_prefix and sys.path, fingerprints the outermost roots plus explicit env_roots, then compares their contents around execution. Supports checking actual scan scope rather than assuming a venv confines it."
+    },
+    {
+      "url": "https://docs.python.org/3.12/library/venv.html#how-venvs-work",
+      "note": "Documents the virtual environment's distinct base installation and prefix values; a venv directory alone does not describe every interpreter dependency."
+    },
+    {
+      "url": "https://docs.python.org/3.12/using/cmdline.html#cmdoption-I",
+      "note": "Documents that isolated mode ignores PYTHON* environment variables. A parent's bytecode environment setting therefore does not establish an isolated child's policy."
+    },
+    {
+      "url": "https://docs.python.org/3.12/library/compileall.html",
+      "note": "Documents explicit file/directory bytecode preparation. Supply only owned targets: omitting them defaults to sys.path directories. No unpublished timing or optimization claim is made."
+    }
+  ],
+  "status": "validated"
+}
