@@ -87,6 +87,16 @@ a stable performance measurement nor blanket permission for other counters,
 devices or later executions. Inspect its recorded
 status and original output; writing a report successfully is not a counter pass.
 
+Counter profiling, CUPTI activity timing and CUDA-event timing are separate
+execution paths. A counter denial leaves the others unverified; it is not a
+verdict on every profiling API. Check the caller the experiment actually needs.
+For example, KDA's
+[timing helper](https://github.com/NVlabs/kda/blob/0fdb470214e5ffe2e299f7b915c5a637dbbbd1ce/src/kda/harness/bench_common.py)
+requires CUPTI13+ instead of accepting FlashInfer's event-timer fallback. Verify
+the real call path and returned observations, not just a timer label. Preserve
+the chosen timing/cache/graph protocol when comparing candidates; a different
+timer's success does not authorize silently substituting it.
+
 The topology parser accepts color-only ANSI decoration and common mlx5/irdma
 NIC names, preserves the raw output, and gives the matrix query up to 10 seconds
 (identity queries stay bounded at 2 seconds). Unsupported terminal controls,
