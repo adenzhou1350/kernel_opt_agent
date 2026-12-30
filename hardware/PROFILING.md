@@ -284,6 +284,13 @@ maps local copies to memcpy activities and distinguishes the profiler's one-payl
 byte convention from the probe's logical read-plus-write convention. Neither
 supplies measured physical DRAM transactions or a memory ceiling.
 
+The [real FP8 model example](examples/b300-real-fp8-shapes-20261231/README.md)
+connects a verified checkpoint to its selected linear backend and correlated
+prefill/decode calls. Its small rectangular GEMMs and per-token quantization
+show why square-reference rates cannot be transferred directly to model calls.
+It retains a default-attention dependency failure and the explicit diagnostic
+configuration rather than presenting a fallback as default-serving success.
+
 For an explicitly authorized two-GPU transfer question, the optional
 [`torch_peer_reference.py`](probes/torch_peer_reference.py) requires exactly two
 ordered full UUIDs and observes peer access in both directions before allocating:

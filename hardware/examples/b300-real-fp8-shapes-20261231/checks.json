@@ -1,0 +1,200 @@
+{
+  "scope": "One actual model profile, not accuracy/performance or default-attention qualification",
+  "model": {
+    "id": "RedHatAI/Qwen2.5-0.5B-FP8-dynamic",
+    "revision": "012e145ce40f02fa8f30f9cfa190238ff12e64aa",
+    "config_sha256": "f4cdd34cc3778e1ef3160dfa9a5fcd56c288c2399eeb236a6e93249dbacc4c3c",
+    "weight_sha256": "8a6fd68c0d741e7a80cb98871486aedd95a3867d7a7b519c12987051c218d4cb"
+  },
+  "runtime": {
+    "torch": "2.14.0+cu132",
+    "vllm": "0.36.0rc1.dev968+g7e8f855cd",
+    "transformers": "5.25.1",
+    "compressed-tensors": "0.20.1"
+  },
+  "device_model": "NVIDIA B300",
+  "model_class": "vllm.model_executor.models.transformers.TransformersForCausalLM",
+  "execution": {
+    "trust_remote_code": false,
+    "dtype": "bfloat16",
+    "tensor_parallel_size": 1,
+    "max_model_len": 512,
+    "max_num_seqs": 4,
+    "max_num_batched_tokens": 256,
+    "enforce_eager": true,
+    "compilation_config": 0,
+    "enable_prefix_caching": false,
+    "attention_config": {
+      "backend": "TRITON_ATTN"
+    },
+    "kv_cache_memory_bytes": 67108864,
+    "gpu_memory_utilization": 0.02,
+    "seed": 20261231
+  },
+  "linear_backend": "auto",
+  "attention_backend": "explicit TRITON_ATTN",
+  "multiprocessing": false,
+  "workload": {
+    "texts": [
+      "The capital of France is",
+      "Explain why the sky appears blue in one short sentence.",
+      "A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. ",
+      "A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. A small language model processes text. "
+    ],
+    "prompt_token_lengths": [
+      5,
+      12,
+      57,
+      113
+    ],
+    "sampling": {
+      "temperature": 0,
+      "max_tokens": 8,
+      "ignore_eos": true
+    },
+    "generated_sequences": 4,
+    "generated_tokens": 32,
+    "prompt_and_output_ids_qualified_accuracy": false
+  },
+  "observed": {
+    "fp8_layers": 96,
+    "quantization": "FP8 E4M3 per-token activations / per-channel weights; FP32 scales; BF16 output",
+    "a_layout": "row-major",
+    "b_layout": "column-major",
+    "a_scale_shape": "[M,1]",
+    "b_scale_shape": "[N,1]",
+    "shape_calls": [
+      {
+        "phase": "prefill",
+        "m": 187,
+        "n": 896,
+        "k": 4864,
+        "calls": 24
+      },
+      {
+        "phase": "prefill",
+        "m": 187,
+        "n": 1152,
+        "k": 896,
+        "calls": 24
+      },
+      {
+        "phase": "prefill",
+        "m": 187,
+        "n": 896,
+        "k": 896,
+        "calls": 24
+      },
+      {
+        "phase": "prefill",
+        "m": 187,
+        "n": 9728,
+        "k": 896,
+        "calls": 24
+      },
+      {
+        "phase": "decode",
+        "m": 4,
+        "n": 896,
+        "k": 4864,
+        "calls": 168
+      },
+      {
+        "phase": "decode",
+        "m": 4,
+        "n": 1152,
+        "k": 896,
+        "calls": 168
+      },
+      {
+        "phase": "decode",
+        "m": 4,
+        "n": 896,
+        "k": 896,
+        "calls": 168
+      },
+      {
+        "phase": "decode",
+        "m": 4,
+        "n": 9728,
+        "k": 896,
+        "calls": 168
+      }
+    ],
+    "cutlass_cpu_ops": 768,
+    "cutlass_matched_cuda_calls": 768,
+    "cuda_path_groups": {
+      "cudaLaunchKernelExC -> _ZN7cutlass13device_kernelI21enable_sm100_to_sm120INS_4gemm6kernel13GemmUniversalIN4cute5tupleIJiiiiEEENS2_10collective13CollectiveMmaINS2_35MainloopSm100TmaUmmaWarpSpecializedILi13ELi2ELi4ENS6_IJNS5_1CILi2EEENSB_ILi1EEESD_EEENS_4arch5Sm100EEENS6_IJNSB_ILi128EEESI_SI_EEENS_12float_e4m3_tENS6_IJlSD_lEEESK_SL_NS5_8TiledMMAINS5_8MMA_AtomIJNS5_25SM100_MMA_F8F6F4_2x1SM_SSISK_SK_fLi128ELi128ELNS5_4UMMA5MajorE0ELSQ_0ELNSP_7ScaleInE0ELSR_0EEEEEENS5_6LayoutINS6_IJSD_SD_SD_EEENS6_IJNSB_ILi0EEESW_SW_EEEEENS6_IJNS5_10UnderscoreESZ_SZ_EEEEENS5_18SM100_TMA_2SM_LOADENS5_14ComposedLayoutINS5_7SwizzleILi3ELi4ELi3EEENS5_18smem_ptr_flag_bitsILi8EEENSU_INS6_IJNSB_ILi8EEESI_EEENS6_IJSI_SD_EEEEEEEvNS5_8identityES12_S1C_vS1D_EENS_8epilogue10collective18CollectiveEpilogueINS1F_23Sm100TmaWarpSpecializedILi4ELi2ELi16ELb1ELb0EEEJNS6_IJNSB_ILi64EEESI_SI_EEENS6_IJNSU_IS1K_SD_EENSU_INS6_IJNSB_ILi16EEESC_EEENS6_IJSD_S1K_EEEEEEEENS_10bfloat16_tESL_S1S_SL_NS1F_6fusion15Sm90TreeVisitorINS1T_11Sm90ComputeINS_24homogeneous_multiply_addES1S_fLNS_15FloatRoundStyleE2EvEEJNS1T_24Sm90ColOrScalarBroadcastILi0ESJ_fNS6_IJSD_SW_SW_EEELi4EEENS1U_INS1V_INS_10multipliesEffLS1X_2EvEEJNS1T_24Sm90RowOrScalarBroadcastILi0ESJ_fNS6_IJSW_SD_SW_EEELi4EEENS1T_12Sm90AccFetchEEEENS1T_16Sm90RowBroadcastILi0ESJ_S1S_S1S_S25_Li8ELb0EEEEEENS5_5SM1004TMEM4LOAD26SM100_TMEM_LOAD_32dp32b16xENS5_13SM90_TMA_LOADENS13_INS14_ILi1ELi4ELi3EEENS16_ILi16EEENSU_INS6_IJS18_S1N_EEENS6_IJS1N_SD_EEEEEEENS5_39AutoVectorizingCopyWithAssumedAlignmentILi128EEENS5_14SM90_TMA_STOREES2M_S2O_S2O_EEEvvEEEEEvNT_6ParamsE": 24,
+      "cudaLaunchKernelExC -> _ZN7cutlass13device_kernelI21enable_sm100_to_sm120INS_4gemm6kernel13GemmUniversalIN4cute5tupleIJiiiiEEENS2_10collective13CollectiveMmaINS2_35MainloopSm100TmaUmmaWarpSpecializedILi13ELi2ELi4ENS6_IJNS5_1CILi2EEENSB_ILi1EEESD_EEENS_4arch5Sm100EEENS6_IJNSB_ILi128EEESI_SI_EEENS_12float_e4m3_tENS6_IJlSD_lEEESK_SL_NS5_8TiledMMAINS5_8MMA_AtomIJNS5_25SM100_MMA_F8F6F4_2x1SM_SSISK_SK_fLi128ELi128ELNS5_4UMMA5MajorE0ELSQ_0ELNSP_7ScaleInE0ELSR_0EEEEEENS5_6LayoutINS6_IJSD_SD_SD_EEENS6_IJNSB_ILi0EEESW_SW_EEEEENS6_IJNS5_10UnderscoreESZ_SZ_EEEEENS5_18SM100_TMA_2SM_LOADENS5_14ComposedLayoutINS5_7SwizzleILi3ELi4ELi3EEENS5_18smem_ptr_flag_bitsILi8EEENSU_INS6_IJNSB_ILi8EEESI_EEENS6_IJSI_SD_EEEEEEEvNS5_8identityES12_S1C_vS1D_EENS_8epilogue10collective18CollectiveEpilogueINS1F_23Sm100TmaWarpSpecializedILi4ELi2ELi16ELb1ELb0EEEJNS6_IJNSB_ILi64EEESI_SI_EEENS6_IJNSU_IS1K_SD_EENSU_INS6_IJNSB_ILi16EEESC_EEENS6_IJSD_S1K_EEEEEEEENS_10bfloat16_tESL_S1S_SL_NS1F_6fusion15Sm90TreeVisitorINS1T_11Sm90ComputeINS_10multipliesES1S_fLNS_15FloatRoundStyleE2EvEEJNS1T_24Sm90ColOrScalarBroadcastILi0ESJ_fNS6_IJSD_SW_SW_EEELi4EEENS1U_INS1V_IS1W_ffLS1X_2EvEEJNS1T_24Sm90RowOrScalarBroadcastILi0ESJ_fNS6_IJSW_SD_SW_EEELi4EEENS1T_12Sm90AccFetchEEEEEEENS5_5SM1004TMEM4LOAD26SM100_TMEM_LOAD_32dp32b16xENS5_13SM90_TMA_LOADENS13_INS14_ILi1ELi4ELi3EEENS16_ILi16EEENSU_INS6_IJS18_S1N_EEENS6_IJS1N_SD_EEEEEEENS5_39AutoVectorizingCopyWithAssumedAlignmentILi128EEENS5_14SM90_TMA_STOREES2J_S2L_S2L_EEEvvEEEEEvNT_6ParamsE": 72,
+      "cudaLaunchKernelExC -> _ZN7cutlass13device_kernelI21enable_sm100_to_sm120INS_4gemm6kernel13GemmUniversalIN4cute5tupleIJiiiiEEENS2_10collective13CollectiveMmaINS2_35MainloopSm100TmaUmmaWarpSpecializedILi21ELi2ELi4ENS6_IJNS5_1CILi4EEENSB_ILi1EEESD_EEENS_4arch5Sm100EEENS6_IJNSB_ILi128EEENSB_ILi32EEESI_EEENS_12float_e4m3_tENS6_IJlSD_lEEESL_SM_NS5_8TiledMMAINS5_8MMA_AtomIJNS5_25SM100_MMA_F8F6F4_2x1SM_SSISL_SL_fLi128ELi32ELNS5_4UMMA5MajorE0ELSR_0ELNSQ_7ScaleInE0ELSS_0EEEEEENS5_6LayoutINS6_IJSD_SD_SD_EEENS6_IJNSB_ILi0EEESX_SX_EEEEENS6_IJNS5_10UnderscoreES10_S10_EEEEENS5_18SM100_TMA_2SM_LOADENS5_14ComposedLayoutINS5_7SwizzleILi3ELi4ELi3EEENS5_18smem_ptr_flag_bitsILi8EEENSV_INS6_IJNSB_ILi8EEESI_EEENS6_IJSI_SD_EEEEEEEvNS5_8identityENS5_28SM100_TMA_2SM_LOAD_MULTICASTES1D_vS1E_EENS_8epilogue10collective18CollectiveEpilogueINS1H_23Sm100TmaWarpSpecializedILi2ELi1ELi16ELb1ELb0EEEJNS6_IJNSB_ILi64EEESJ_SI_EEENS6_IJNSV_IS1M_SD_EENSV_ISJ_SD_EEEEENS_10bfloat16_tENS6_IJSD_llEEES1R_S1S_NS1H_6fusion15Sm90TreeVisitorINS1T_11Sm90ComputeINS_24homogeneous_multiply_addES1R_fLNS_15FloatRoundStyleE2EvEEJNS1T_24Sm90ColOrScalarBroadcastILi0ESK_fNS6_IJSD_SX_SX_EEELi4EEENS1U_INS1V_INS_10multipliesEffLS1X_2EvEEJNS1T_24Sm90RowOrScalarBroadcastILi0ESK_fNS6_IJSX_SD_SX_EEELi4EEENS1T_12Sm90AccFetchEEEENS1T_16Sm90ColBroadcastILi0ESK_S1R_S1R_S20_Li8ELb0EEEEEENS5_5SM1004TMEM4LOAD26SM100_TMEM_LOAD_16dp256b2xENS5_13SM90_TMA_LOADENS14_IS16_NS17_ILi16EEENSV_INS6_IJS1M_S19_EEENS6_IJSD_S1M_EEEEEEENS5_17SM75_U16x8_LDSM_TENS5_14SM90_TMA_STOREES2L_NS5_17SM90_U16x8_STSM_TENS5_39AutoVectorizingCopyWithAssumedAlignmentILi128EEEEEEvvEEEEEvNT_6ParamsE": 168,
+      "cudaLaunchKernelExC -> _ZN7cutlass13device_kernelI21enable_sm100_to_sm120INS_4gemm6kernel13GemmUniversalIN4cute5tupleIJiiiiEEENS2_10collective13CollectiveMmaINS2_35MainloopSm100TmaUmmaWarpSpecializedILi21ELi2ELi4ENS6_IJNS5_1CILi4EEENSB_ILi1EEESD_EEENS_4arch5Sm100EEENS6_IJNSB_ILi128EEENSB_ILi32EEESI_EEENS_12float_e4m3_tENS6_IJlSD_lEEESL_SM_NS5_8TiledMMAINS5_8MMA_AtomIJNS5_25SM100_MMA_F8F6F4_2x1SM_SSISL_SL_fLi128ELi32ELNS5_4UMMA5MajorE0ELSR_0ELNSQ_7ScaleInE0ELSS_0EEEEEENS5_6LayoutINS6_IJSD_SD_SD_EEENS6_IJNSB_ILi0EEESX_SX_EEEEENS6_IJNS5_10UnderscoreES10_S10_EEEEENS5_18SM100_TMA_2SM_LOADENS5_14ComposedLayoutINS5_7SwizzleILi3ELi4ELi3EEENS5_18smem_ptr_flag_bitsILi8EEENSV_INS6_IJNSB_ILi8EEESI_EEENS6_IJSI_SD_EEEEEEEvNS5_8identityENS5_28SM100_TMA_2SM_LOAD_MULTICASTES1D_vS1E_EENS_8epilogue10collective18CollectiveEpilogueINS1H_23Sm100TmaWarpSpecializedILi2ELi1ELi16ELb1ELb0EEEJNS6_IJNSB_ILi64EEESJ_SI_EEENS6_IJNSV_IS1M_SD_EENSV_ISJ_SD_EEEEENS_10bfloat16_tENS6_IJSD_llEEES1R_S1S_NS1H_6fusion15Sm90TreeVisitorINS1T_11Sm90ComputeINS_10multipliesES1R_fLNS_15FloatRoundStyleE2EvEEJNS1T_24Sm90ColOrScalarBroadcastILi0ESK_fNS6_IJSD_SX_SX_EEELi4EEENS1U_INS1V_IS1W_ffLS1X_2EvEEJNS1T_24Sm90RowOrScalarBroadcastILi0ESK_fNS6_IJSX_SD_SX_EEELi4EEENS1T_12Sm90AccFetchEEEEEEENS5_5SM1004TMEM4LOAD26SM100_TMEM_LOAD_16dp256b2xENS5_13SM90_TMA_LOADENS14_IS16_NS17_ILi16EEENSV_INS6_IJS1M_S19_EEENS6_IJSD_S1M_EEEEEEENS5_17SM75_U16x8_LDSM_TENS5_14SM90_TMA_STOREES2I_NS5_17SM90_U16x8_STSM_TENS5_39AutoVectorizingCopyWithAssumedAlignmentILi128EEEEEEvvEEEEEvNT_6ParamsE": 504
+    },
+    "quantization_cpu_ops": {
+      "_C::dynamic_per_token_scaled_fp8_quant": 768
+    },
+    "quantization_cuda_kernel_events": 768,
+    "quantization_cuda_kernels": {
+      "void vllm::dynamic_per_token_scaled_fp8_quant_kernel_strided<c10::BFloat16, c10::Float8_e4m3fn>(c10::Float8_e4m3fn*, float*, c10::BFloat16 const*, float const*, int, long, long)": 768
+    },
+    "annotation_counts": {
+      "cpu_user_ranges": 768,
+      "gpu_user_ranges_excluded": 768
+    },
+    "peak_torch_allocated_bytes": 747049472,
+    "peak_torch_reserved_bytes": 828375040
+  },
+  "prior_attempts": [
+    {
+      "mode": "default FlashInfer attention",
+      "exit_code": 1,
+      "capture_wall_seconds": 319.50628703227267,
+      "reason": "Missing fixed TRTLLM-gen FMHA artifact; automatic download refused"
+    },
+    {
+      "mode": "explicit Triton attention, old observer",
+      "exit_code": 1,
+      "capture_wall_seconds": 133.20568851288408,
+      "reason": "Owner observer queried quant_method.scheme instead of layer.scheme after engine warmup"
+    }
+  ],
+  "completed_attempt": {
+    "exit_code": 0,
+    "capture_wall_seconds": 49.53360562911257,
+    "guard": {
+      "sampled_failure": null,
+      "admission_samples": 3,
+      "before_memory_mib": 243044,
+      "after_memory_mib": 243044,
+      "post_exit_group_cleanup_required": false,
+      "cooperative_locks_released": true
+    },
+    "source_files_before_after_equal": true,
+    "source_sha256": {
+      "model_executor/kernels/linear/__init__.py": "44046372c66b62c78a77872be0ec1a1510b34024615ee488d23b6ac009322bdc",
+      "model_executor/kernels/linear/fp8/cutlass.py": "618860f45cbf29fa5c19ddfdaca27d545bca16cc52b867d8a56e25e5df13beff",
+      "model_executor/kernels/linear/fp8/pytorch.py": "d4309d965d3d0b7fc501f750a26198a56c2e6e55c8581818db4a09e032cb3d6c",
+      "model_executor/kernels/linear/fp8/flashinfer.py": "ded33f998550747a7e79e2a59c75c122487a7e1358a2c7ed6c1ce1612dc49fd8",
+      "model_executor/layers/quantization/input_quant_fp8.py": "275f59a84c7741df95aafa45535b5da00db2476a08c21828cc58f82171412e98",
+      "model_executor/layers/quantization/compressed_tensors/schemes/compressed_tensors_w8a8_fp8.py": "908380c3d4e0d18d6892b4e1ecb9caa940449d429584441c1fcf76f899695e5b",
+      "model_executor/layers/quantization/compressed_tensors/compressed_tensors.py": "d79dd76c6daddf11a33b73907f4c7528e1e214f7da439e8eeaf63a943d4112d2",
+      "entrypoints/llm.py": "0aa0d1f40fc03e9ee0aed10ca2bc090f64c84c504e140e37b4ac1b83e78f9bae",
+      "model_executor/kernels/linear/fp8/base.py": "247601ce947934b26c30b84c1baa8a1ee822edcadcdc8cca8ebcd9b2b8cf9c0c",
+      "_custom_ops.py": "b849d64ac96e01f9006922d8b2e9d7dff538507529ec57939170a9d0c6f1d11c",
+      "model_executor/models/registry.py": "b5f7122f8c37ada2e654dba63be16a9855cc2196648a18ad8603ad9def9ba03a",
+      "config/attention.py": "94da69ab8064f81b2b1cb40b21ccd00f8ac822941a6195b810cc0f9cbd39101e",
+      "v1/attention/backends/triton_attn.py": "d45f6aeb7fb94b4f377b34283bfce24e4b482eb8a815b3aa8f6ddd2fc801137d"
+    },
+    "worker_sha256": "9e002204b13f13730fb56f40b012d8b3d79432ac988494b73f880ffd9cce8529",
+    "trace_sha256": "a1a7288d2d04640d9afb9c6f8cbc9d601aa2e23c4d378ffde400434be6328ecf",
+    "archive_sha256": "ea3fa3b8dbf0da471e86fedcba518e101a4f5ce2e145268f3287116c9ce39cb7",
+    "archive_bytes": 2476009
+  },
+  "limits": [
+    "Diagnostic eager/in-process + explicit Triton attention; not default serving",
+    "Four prompts/eight generated tokens each are not an accuracy benchmark",
+    "No matched before/after performance, SASS, physical traffic or near-optimality measurement",
+    "Original default-attention failure retained; this is not its repair",
+    "Capture walls are not GPU-active seconds or complete acquisition/research cost",
+    "Different runtime/backend/shapes from the generic square reference; no rate/speedup transfer"
+  ]
+}
