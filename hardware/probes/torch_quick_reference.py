@@ -21,6 +21,7 @@ import time
 UUID_PATTERN = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 COPY_BYTES = (8 * 1024**2, 256 * 1024**2)
 MM_SIZES = (2048, 4096)
+MM_DTYPES = ("bfloat16", "float8_e4m3fn")
 WARMUPS, REPEATS = 3, 7
 MEMORY_BUDGET = 1024**3
 
@@ -82,8 +83,10 @@ def timed(torch, operation):
     return samples
 
 
-def run_probe(torch, device_uuid=None):
+def run_probe(torch, device_uuid=None, matmul_dtype="bfloat16"):
     began = time.monotonic()
+    if matmul_dtype not in MM_DTYPES:
+        raise ValueError("Unsupported matmul input dtype")
     visible = os.environ.get("CUDA_VISIBLE_DEVICES", "")
     selected = normalize_uuid(device_uuid or visible, require_prefix=True)
     if normalize_uuid(visible, require_prefix=True) != selected:
@@ -93,6 +96,13 @@ def run_probe(torch, device_uuid=None):
     props = torch.cuda.get_device_properties(0)
     if normalize_uuid(getattr(props, "uuid", "")) != selected:
         raise RuntimeError("Torch device UUID does not match; refusing allocations")
+    scaled_mm = None
+    if matmul_dtype == "float8_e4m3fn":
+        scaled_mm = getattr(
+            getattr(getattr(torch.ops, "aten", None), "_scaled_mm", None), "out", None
+        )
+        if not callable(scaled_mm) or getattr(torch, "float8_e4m3fn", None) is None:
+            raise RuntimeError("FP8 requires float8_e4m3fn and aten._scaled_mm.out")
     matmul = torch.backends.cuda.matmul
     old_reduction = matmul.allow_bf16_reduced_precision_reduction
     matmul.allow_bf16_reduced_precision_reduction = False
@@ -129,21 +139,59 @@ def run_probe(torch, device_uuid=None):
                 a = torch.full((n, n), 0.5, dtype=torch.bfloat16, device="cuda:0")
                 b = torch.full((n, n), 0.25, dtype=torch.bfloat16, device="cuda:0")
                 c = torch.empty_like(a)
-                samples = timed(torch, lambda x=a, y=b, z=c: torch.mm(x, y, out=z))
+                if scaled_mm is None:
+
+                    def operation(x=a, y=b, z=c):
+                        return torch.mm(x, y, out=z)
+
+                    mode = {"operation": "torch.mm", "dtype": "bfloat16"}
+                else:
+                    a = a.to(torch.float8_e4m3fn)
+                    b = b.to(torch.float8_e4m3fn).t()
+                    if not a.is_contiguous() or b.stride() != (1, n):
+                        raise RuntimeError(
+                            "FP8 requires row-major A and column-major B"
+                        )
+                    scale_a = torch.ones((), dtype=torch.float32, device="cuda:0")
+                    scale_b = torch.ones_like(scale_a)
+
+                    def operation(x=a, y=b, z=c, sa=scale_a, sb=scale_b):
+                        return scaled_mm(
+                            x,
+                            y,
+                            sa,
+                            sb,
+                            out_dtype=torch.bfloat16,
+                            use_fast_accum=False,
+                            out=z,
+                        )
+
+                    mode = {
+                        "operation": "aten._scaled_mm.out",
+                        "dtype": "float8_e4m3fn",
+                        "output_dtype": "bfloat16",
+                        "scale_dtype": "float32",
+                        "scale_a": 1.0,
+                        "scale_b": 1.0,
+                        "use_fast_accum": False,
+                        "layouts": {"a": "row-major", "b": "column-major"},
+                    }
+                samples = timed(torch, operation)
                 expected = torch.full_like(c, n / 8)
                 if not torch.equal(c, expected):
-                    raise RuntimeError("BF16 mm sanity failed")
+                    raise RuntimeError(f"{matmul_dtype} mm sanity failed")
                 result = summarize(
                     samples, 2 * n**3, "FLOP/s", "2 * n**3 / median_seconds"
                 )
                 result.update(
-                    operation="torch.mm",
-                    dtype="bfloat16",
+                    **mode,
                     shape=[n, n, n],
                     sanity=f"exact constant result {n / 8}",
                 )
                 results.append(result)
-                del a, b, c, expected
+                del a, b, c, expected, operation
+                if scaled_mm is not None:
+                    del scale_a, scale_b
         peak = torch.cuda.max_memory_allocated(0)
         if peak >= MEMORY_BUDGET:
             raise RuntimeError("Probe exceeded its <1 GiB allocated-memory budget")
@@ -163,7 +211,11 @@ def run_probe(torch, device_uuid=None):
             "cuda_version": torch.version.cuda,
             "backend": {
                 "allow_bf16_reduced_precision_reduction": False,
-                "accumulation": "FP32 accumulation policy; backend kernel not inspected",
+                "accumulation": (
+                    "FP32 accumulation policy; backend kernel not inspected"
+                    if scaled_mm is None
+                    else "Scaled-mm non-fast accumulation requested; backend kernel not inspected"
+                ),
             },
             "execution": "eager; same buffers reused; CUDA event pair synchronized each repeat",
             "warmups": WARMUPS,
@@ -183,12 +235,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--matmul-dtype", choices=MM_DTYPES, default="bfloat16")
     args = parser.parse_args(argv)
     selected, output = validate_config(args.device, args.output, os.environ)
     with output.open("x", encoding="utf-8") as stream:
         import torch
 
-        result = run_probe(torch, selected)
+        result = run_probe(torch, selected, args.matmul_dtype)
         result["elapsed_wall_seconds"] = time.monotonic() - began
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")

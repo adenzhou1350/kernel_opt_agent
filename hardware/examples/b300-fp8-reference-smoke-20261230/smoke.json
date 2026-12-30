@@ -1,0 +1,342 @@
+{
+  "date": "2026-12-30",
+  "qualification": "SHARED_DEVICE_OPERATIONAL_SMOKE_ONLY",
+  "timings_qualify_isolated_performance": false,
+  "probe_sha256": "7130b7bd73da5c13719c1a6463bbae17994b0aad0f593d0113ff02e1bf5bede1",
+  "probe_git_blob": "e5b899483459d5817c64810c2304a239bb53c18b",
+  "device_identity": "One exact UUID checked privately; not a SKU-wide or physical-parent capacity claim.",
+  "scope": "Default BF16 and opt-in dense E4M3/BF16-out API operation and limited constant-result sanity. No accuracy, speedup, FP4 or hardware-upper-bound claim.",
+  "retained_failed_attempt": {
+    "phase": "v1 second-capture admission",
+    "command_started": false,
+    "reason": "The task launcher reused a one-use admission guard. Guard and probe were unchanged; a fresh single FP8 capture followed. BF16 was not repeated."
+  },
+  "resource_limits": {
+    "torch_allocator_cap_bytes": 1073741824,
+    "device_free_floor_mib": 16384,
+    "host_available_floor_bytes": 34359738368,
+    "cpu_affinity_count": 2,
+    "per_capture_timeout_seconds": 120
+  },
+  "attempts": [
+    {
+      "mode": "bf16",
+      "capture_exit_code": 0,
+      "capture_wall_seconds": 34.232717542443424,
+      "no_forced_child_group_cleanup": true,
+      "conditions_before": {
+        "pstate": "P0",
+        "sm_clock_mhz": 2032.0,
+        "memory_clock_mhz": 3996.0,
+        "power_w": 238.36,
+        "power_limit_w": 1100.0,
+        "temperature_c": 32.0,
+        "used_mib": 223254.0,
+        "free_mib": 50853.0,
+        "utilization_pct": 0.0
+      },
+      "conditions_after": {
+        "pstate": "P0",
+        "sm_clock_mhz": 2032.0,
+        "memory_clock_mhz": 3996.0,
+        "power_w": 238.71,
+        "power_limit_w": 1100.0,
+        "temperature_c": 32.0,
+        "used_mib": 223254.0,
+        "free_mib": 50853.0,
+        "utilization_pct": 0.0
+      },
+      "minimum_sampled_free_mib": 49463,
+      "visible_process_list_boundary": "Empty selected-device process samples despite substantial used memory; no complete visibility or isolation claim.",
+      "reference": {
+        "status": "empirical_reference",
+        "device_properties": {
+          "name": "NVIDIA B300 SXM6 AC",
+          "major": 10,
+          "minor": 3,
+          "total_memory": 287421038592,
+          "multi_processor_count": 148,
+          "warp_size": 32
+        },
+        "torch_version": "2.11.0+cu130",
+        "cuda_version": "13.0",
+        "backend": {
+          "allow_bf16_reduced_precision_reduction": false,
+          "accumulation": "FP32 accumulation policy; backend kernel not inspected"
+        },
+        "execution": "eager; same buffers reused; CUDA event pair synchronized each repeat",
+        "warmups": 3,
+        "repeats": 7,
+        "results": [
+          {
+            "samples_ms": [
+              0.018303999677300453,
+              0.013535999692976475,
+              0.011872000060975552,
+              0.00979200005531311,
+              0.010784000158309937,
+              0.009952000342309475,
+              0.009631999768316746
+            ],
+            "median_ms": 0.010784000158309937,
+            "work_per_call": 16777216,
+            "rate_per_second": 1555750719001.2244,
+            "unit": "bytes/s",
+            "rate_formula": "2 * buffer_bytes / median_seconds",
+            "status": "empirical_reference",
+            "operation": "Tensor.copy_",
+            "dtype": "float32",
+            "buffer_bytes": 8388608,
+            "working_set_bytes": 16777216,
+            "sanity": "exact constant 1.0 copy"
+          },
+          {
+            "samples_ms": [
+              0.09216000139713287,
+              0.08828800171613693,
+              0.09030400216579437,
+              0.08886399865150452,
+              0.08876799792051315,
+              0.08780799806118011,
+              0.08816000074148178
+            ],
+            "median_ms": 0.08876799792051315,
+            "work_per_call": 536870912,
+            "rate_per_second": 6048023213058.588,
+            "unit": "bytes/s",
+            "rate_formula": "2 * buffer_bytes / median_seconds",
+            "status": "empirical_reference",
+            "operation": "Tensor.copy_",
+            "dtype": "float32",
+            "buffer_bytes": 268435456,
+            "working_set_bytes": 536870912,
+            "sanity": "exact constant 1.0 copy"
+          },
+          {
+            "samples_ms": [
+              0.025696000084280968,
+              0.024927999824285507,
+              0.02099199965596199,
+              0.022816000506281853,
+              0.02287999913096428,
+              0.022495999932289124,
+              0.022463999688625336
+            ],
+            "median_ms": 0.022816000506281853,
+            "work_per_call": 17179869184,
+            "rate_per_second": 752974614427709.4,
+            "unit": "FLOP/s",
+            "rate_formula": "2 * n**3 / median_seconds",
+            "status": "empirical_reference",
+            "operation": "torch.mm",
+            "dtype": "bfloat16",
+            "shape": [
+              2048,
+              2048,
+              2048
+            ],
+            "sanity": "exact constant result 256.0"
+          },
+          {
+            "samples_ms": [
+              0.08297599852085114,
+              0.08336000144481659,
+              0.08291199803352356,
+              0.08291199803352356,
+              0.08297599852085114,
+              0.08191999793052673,
+              0.08256000280380249
+            ],
+            "median_ms": 0.08291199803352356,
+            "work_per_call": 137438953472,
+            "rate_per_second": 1657648551858920.5,
+            "unit": "FLOP/s",
+            "rate_formula": "2 * n**3 / median_seconds",
+            "status": "empirical_reference",
+            "operation": "torch.mm",
+            "dtype": "bfloat16",
+            "shape": [
+              4096,
+              4096,
+              4096
+            ],
+            "sanity": "exact constant result 512.0"
+          }
+        ],
+        "peak_allocated_bytes": 603981824,
+        "elapsed_wall_seconds": 27.756627376191318,
+        "limitations": "Not an upper bound; copy traffic is logical, cache/DRAM residency unverified; constant sanity is not general numerical validation; clock/load observations are caller-owned"
+      },
+      "raw_transport_sha256": "814400f085bcb2151c8df4eda2020e66baa9e6765737bb3809c3a03af46a729b"
+    },
+    {
+      "mode": "fp8",
+      "capture_exit_code": 0,
+      "capture_wall_seconds": 19.369264200795442,
+      "no_forced_child_group_cleanup": true,
+      "conditions_before": {
+        "pstate": "P0",
+        "sm_clock_mhz": 2032.0,
+        "memory_clock_mhz": 3996.0,
+        "power_w": 238.32,
+        "power_limit_w": 1100.0,
+        "temperature_c": 32.0,
+        "used_mib": 132970.0,
+        "free_mib": 141137.0,
+        "utilization_pct": 0.0
+      },
+      "conditions_after": {
+        "pstate": "P0",
+        "sm_clock_mhz": 2032.0,
+        "memory_clock_mhz": 3996.0,
+        "power_w": 238.96,
+        "power_limit_w": 1100.0,
+        "temperature_c": 32.0,
+        "used_mib": 132970.0,
+        "free_mib": 141137.0,
+        "utilization_pct": 0.0
+      },
+      "minimum_sampled_free_mib": 139747,
+      "visible_process_list_boundary": "Empty selected-device process samples despite substantial used memory; no complete visibility or isolation claim.",
+      "reference": {
+        "status": "empirical_reference",
+        "device_properties": {
+          "name": "NVIDIA B300 SXM6 AC",
+          "major": 10,
+          "minor": 3,
+          "total_memory": 287421038592,
+          "multi_processor_count": 148,
+          "warp_size": 32
+        },
+        "torch_version": "2.11.0+cu130",
+        "cuda_version": "13.0",
+        "backend": {
+          "allow_bf16_reduced_precision_reduction": false,
+          "accumulation": "Scaled-mm non-fast accumulation requested; backend kernel not inspected"
+        },
+        "execution": "eager; same buffers reused; CUDA event pair synchronized each repeat",
+        "warmups": 3,
+        "repeats": 7,
+        "results": [
+          {
+            "samples_ms": [
+              0.020864000543951988,
+              0.013472000136971474,
+              0.011711999773979187,
+              0.01071999967098236,
+              0.01027199998497963,
+              0.0098879998549819,
+              0.009759999811649323
+            ],
+            "median_ms": 0.01071999967098236,
+            "work_per_call": 16777216,
+            "rate_per_second": 1565038854004.234,
+            "unit": "bytes/s",
+            "rate_formula": "2 * buffer_bytes / median_seconds",
+            "status": "empirical_reference",
+            "operation": "Tensor.copy_",
+            "dtype": "float32",
+            "buffer_bytes": 8388608,
+            "working_set_bytes": 16777216,
+            "sanity": "exact constant 1.0 copy"
+          },
+          {
+            "samples_ms": [
+              0.09139200299978256,
+              0.088128000497818,
+              0.08806400001049042,
+              0.08924800157546997,
+              0.08908800035715103,
+              0.08742400258779526,
+              0.08860799670219421
+            ],
+            "median_ms": 0.08860799670219421,
+            "work_per_call": 536870912,
+            "rate_per_second": 6058944248614.362,
+            "unit": "bytes/s",
+            "rate_formula": "2 * buffer_bytes / median_seconds",
+            "status": "empirical_reference",
+            "operation": "Tensor.copy_",
+            "dtype": "float32",
+            "buffer_bytes": 268435456,
+            "working_set_bytes": 536870912,
+            "sanity": "exact constant 1.0 copy"
+          },
+          {
+            "samples_ms": [
+              0.030751999467611313,
+              0.024831999093294144,
+              0.023615999147295952,
+              0.023455999791622162,
+              0.02038400061428547,
+              0.036031998693943024,
+              0.024288000538945198
+            ],
+            "median_ms": 0.024288000538945198,
+            "work_per_call": 17179869184,
+            "rate_per_second": 707339789310878.5,
+            "unit": "FLOP/s",
+            "rate_formula": "2 * n**3 / median_seconds",
+            "status": "empirical_reference",
+            "operation": "aten._scaled_mm.out",
+            "dtype": "float8_e4m3fn",
+            "output_dtype": "bfloat16",
+            "scale_dtype": "float32",
+            "scale_a": 1.0,
+            "scale_b": 1.0,
+            "use_fast_accum": false,
+            "layouts": {
+              "a": "row-major",
+              "b": "column-major"
+            },
+            "shape": [
+              2048,
+              2048,
+              2048
+            ],
+            "sanity": "exact constant result 256.0"
+          },
+          {
+            "samples_ms": [
+              0.05315199866890907,
+              0.05507199838757515,
+              0.05459199845790863,
+              0.05244800075888634,
+              0.05241600051522255,
+              0.05430399999022484,
+              0.05302400141954422
+            ],
+            "median_ms": 0.05315199866890907,
+            "work_per_call": 137438953472,
+            "rate_per_second": 2585772067163940.0,
+            "unit": "FLOP/s",
+            "rate_formula": "2 * n**3 / median_seconds",
+            "status": "empirical_reference",
+            "operation": "aten._scaled_mm.out",
+            "dtype": "float8_e4m3fn",
+            "output_dtype": "bfloat16",
+            "scale_dtype": "float32",
+            "scale_a": 1.0,
+            "scale_b": 1.0,
+            "use_fast_accum": false,
+            "layouts": {
+              "a": "row-major",
+              "b": "column-major"
+            },
+            "shape": [
+              4096,
+              4096,
+              4096
+            ],
+            "sanity": "exact constant result 512.0"
+          }
+        ],
+        "peak_allocated_bytes": 603981824,
+        "elapsed_wall_seconds": 11.296670767012984,
+        "limitations": "Not an upper bound; copy traffic is logical, cache/DRAM residency unverified; constant sanity is not general numerical validation; clock/load observations are caller-owned"
+      },
+      "raw_transport_sha256": "e7cbf6f963b3cf0ce3f1314967a4c1ff2177c366ab19eb7234c64d431b24f417"
+    }
+  ],
+  "reuse_boundary": "Reuse the method with matched precision/layout/runtime and fresh resource checks. No rates were attached to a hardware handoff, and no cross-precision timing ratio was calculated."
+}

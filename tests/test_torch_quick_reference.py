@@ -76,6 +76,30 @@ class QuickReferenceTests(unittest.TestCase):
         self.assertEqual(end.synchronize.call_count, 7)
         torch.cuda.synchronize.assert_called_once()
 
+    def test_unsupported_precision_or_missing_fp8_api_precedes_allocations(self):
+        torch = SimpleNamespace(full=Mock())
+        with self.assertRaisesRegex(ValueError, "dtype"):
+            probe.run_probe(torch, matmul_dtype="float4")
+        torch.full.assert_not_called()
+        for dtype, operator in ((None, Mock()), (object(), None)):
+            torch = SimpleNamespace(
+                full=Mock(),
+                float8_e4m3fn=dtype,
+                ops=SimpleNamespace(
+                    aten=SimpleNamespace(_scaled_mm=SimpleNamespace(out=operator))
+                ),
+                cuda=SimpleNamespace(
+                    device_count=Mock(return_value=1),
+                    get_device_properties=Mock(
+                        return_value=SimpleNamespace(uuid=DEVICE)
+                    ),
+                ),
+            )
+            with patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": DEVICE}):
+                with self.assertRaisesRegex(RuntimeError, "FP8 requires"):
+                    probe.run_probe(torch, matmul_dtype="float8_e4m3fn")
+            torch.full.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -237,6 +237,12 @@ already exist. The probe checks Torch's actual UUID before allocations and uses
 less than 1 GiB of allocated tensors: 8/256 MiB FP32 copy buffers and BF16 square
 GEMMs of size 2048/4096, each with 3 warmups and 7 synchronized event samples.
 It records raw samples, constant-input sanity and runtime/precision policy.
+Use `--matmul-dtype float8_e4m3fn` to replace only the GEMMs with dense E4M3
+inputs and BF16 output: row-major A, column-major B, scalar FP32 scales of 1,
+and `use_fast_accum=False`. This requires the installed Torch's private
+`aten._scaled_mm.out` interface; missing support fails without a BF16 fallback.
+The API policy is recorded, but the selected kernel/instructions are not inspected.
+This is neither an FP4 reference nor general quantization-accuracy validation.
 It does not install, compile source, profile, change clocks, or reserve resources.
 A failed attempt can leave an empty output file; use a new path for another run.
 An empty process list alone does not prove idleness: visibility can be restricted
@@ -255,6 +261,9 @@ retains one completed copy/BF16-GEMM probe and its raw samples. It illustrates
 UUID-bound empirical handoff, observed clock drift and the difference between
 logical copy traffic and a physical memory-bandwidth claim. Reuse its method
 and conditions; do not treat its four rates as universal device capacities.
+The separate [B300 FP8 operational smoke](examples/b300-fp8-reference-smoke-20261230/README.md)
+checks the optional API and default mode on an occupied device. Its diagnostic
+timings do not qualify isolated rates or a cross-precision speedup.
 
 For an explicitly authorized two-GPU transfer question, the optional
 [`torch_peer_reference.py`](probes/torch_peer_reference.py) requires exactly two
