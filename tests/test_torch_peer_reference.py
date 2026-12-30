@@ -110,6 +110,24 @@ class PeerReferenceTests(unittest.TestCase):
         ):
             probe.copy_once(torch, source, target, 0, 1, 8)
 
+    def test_reverse_peer_support_is_required_before_allocations(self):
+        cuda = SimpleNamespace(
+            device_count=Mock(return_value=2),
+            get_device_properties=Mock(
+                side_effect=[SimpleNamespace(uuid=u) for u in DEVICES]
+            ),
+            can_device_access_peer=Mock(side_effect=[True, False]),
+            mem_get_info=Mock(return_value=(2 * 1024**3, 4 * 1024**3)),
+            reset_peak_memory_stats=Mock(),
+        )
+        torch = SimpleNamespace(cuda=cuda, full=Mock())
+        with patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": ",".join(DEVICES)}):
+            with self.assertRaisesRegex(RuntimeError, "Peer access unavailable"):
+                probe.run_probe(torch, DEVICES)
+        self.assertEqual(cuda.can_device_access_peer.call_args_list[0].args, (0, 1))
+        self.assertEqual(cuda.can_device_access_peer.call_args_list[1].args, (1, 0))
+        torch.full.assert_not_called()
+
     def test_payload_rate_is_not_double_counted(self):
         result = probe.summarize([1, 3, 2], 8 * 1024**2, "bytes/s", "payload")
         self.assertEqual(result["rate_per_second"], 8 * 1024**2 / 0.002)

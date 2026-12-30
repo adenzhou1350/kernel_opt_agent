@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-30",
+  "qualification": "SHARED_DEVICE_OPERATIONAL_SMOKE_ONLY",
+  "probe_commit": "095f53d9680de848ccad9383f3fd7e36888ceda9",
+  "probe_sha256": {
+    "torch_peer_reference.py": "d1ecf77ff748e02db5425c8a0e61970c56c7fa08cbfcace9321288b5851ad17b",
+    "torch_quick_reference.py": "949ae97debabc47f6532c95e8ebf70b515ca37e14bea17a1796858d009d6a2e3"
+  },
+  "raw_capture_sha256": "d3b0ee9e6f445f83bdf9a5c168b533a29c1904c5042bd743a5269ef28a3f28c2",
+  "scope": "Exact two-device UUID mapping, peer capability and limited data-pattern copy sanity; not isolated performance or physical transport attribution.",
+  "device_names": [
+    "NVIDIA B300 SXM6 AC",
+    "NVIDIA B300 SXM6 AC"
+  ],
+  "torch_version": "2.11.0+cu130",
+  "cuda_version": "13.0",
+  "device_identifiers": "Raw UUIDs retained privately; A/B replace the selected pair in this sanitized view.",
+  "warmups_per_direction": 3,
+  "samples_per_direction": 8,
+  "order": "alternating A-B/B-A first; four measured rounds in each order",
+  "timing": "host perf_counter_ns around copy_ and synchronize on both devices",
+  "sanity": "changing first byte after each copy, full constant-17 tail at each size",
+  "peak_torch_allocated_bytes_per_device": [
+    536873984,
+    536873984
+  ],
+  "capture_wall_seconds": 12.213862760923803,
+  "observed_sm_clock_mhz_before_after": [
+    [
+      2032,
+      2032
+    ],
+    [
+      2032,
+      2032
+    ]
+  ],
+  "observed_memory_clock_mhz_before_after": [
+    [
+      3996,
+      3996
+    ],
+    [
+      3996,
+      3996
+    ]
+  ],
+  "guard": [
+    {
+      "device": "A",
+      "initial_memory_used_mib": 243044,
+      "minimum_observed_free_mib": 30315,
+      "observed_compute_processes_before": 0,
+      "observed_compute_processes_after": 0,
+      "failure": null,
+      "triple_admission": true,
+      "memory_used_returns_to_initial": true
+    },
+    {
+      "device": "B",
+      "initial_memory_used_mib": 223202,
+      "minimum_observed_free_mib": 50159,
+      "observed_compute_processes_before": 0,
+      "observed_compute_processes_after": 0,
+      "failure": null,
+      "triple_admission": true,
+      "memory_used_returns_to_initial": true
+    }
+  ],
+  "results": [
+    {
+      "source": "A",
+      "target": "B",
+      "payload_bytes": 8388608,
+      "host_window_samples_ms": [
+        0.037312,
+        0.039001,
+        0.036808,
+        0.038418,
+        0.043101,
+        0.038567,
+        0.037142,
+        0.038632
+      ],
+      "median_ms": 0.0384925,
+      "diagnostic_payload_bytes_per_second": 217928375657.59564,
+      "qualified_isolated_rate": false
+    },
+    {
+      "source": "B",
+      "target": "A",
+      "payload_bytes": 8388608,
+      "host_window_samples_ms": [
+        0.037642,
+        0.036812,
+        0.03834,
+        0.036965,
+        0.038984,
+        0.036904,
+        0.038805,
+        0.036512
+      ],
+      "median_ms": 0.0373035,
+      "diagnostic_payload_bytes_per_second": 224874556006.80896,
+      "qualified_isolated_rate": false
+    },
+    {
+      "source": "A",
+      "target": "B",
+      "payload_bytes": 268435456,
+      "host_window_samples_ms": [
+        0.374535,
+        0.374048,
+        0.372967,
+        0.37512,
+        0.374146,
+        0.373839,
+        0.375239,
+        0.374047
+      ],
+      "median_ms": 0.374097,
+      "diagnostic_payload_bytes_per_second": 717555756929.3525,
+      "qualified_isolated_rate": false
+    },
+    {
+      "source": "B",
+      "target": "A",
+      "payload_bytes": 268435456,
+      "host_window_samples_ms": [
+        0.372434,
+        0.375974,
+        0.373436,
+        0.371457,
+        0.372009,
+        0.372375,
+        0.373067,
+        0.372178
+      ],
+      "median_ms": 0.3724045,
+      "diagnostic_payload_bytes_per_second": 720816896680.894,
+      "qualified_isolated_rate": false
+    }
+  ],
+  "namespace_limit": "Substantial GPU memory use was reported while compute-process lists were empty. This does not establish process visibility, quiescence or isolation.",
+  "preparation": "First pair had a cooperating-lock conflict before the native child. Preserved; no replay. Fresh unheld pair used a documented16GiB residual reserve, <1GiB Torch cap/GPU and120s outer timeout.",
+  "cleanup": "Native capture reports normal exit and no process-group cleanup; both lock roots released and selected management memory returns to initial levels. Empty process lists do not independently prove host-wide cleanup.",
+  "limitations": "Sequential one-way payload rates include host/synchronization overhead, cache and runtime effects. No profiler/counter transport attribution, physical NVLink/PCIe ceiling, simultaneous bidirectional or collective rate, confidence interval or general data validation.",
+  "handoff_rates_written": false,
+  "peer_access_observed_both_directions": true
+}

@@ -283,6 +283,9 @@ not simultaneous bidirectional, NCCL or aggregate-fabric bandwidth. A shared
 device smoke can check operation/UUID mapping, but its timings do not qualify
 an isolated performance baseline. Retain that distinction and do not attach
 peer-copy rates to the handoff's single-device DRAM-bandwidth field.
+The [B300 shared-device smoke](examples/b300-peer-copy-smoke-20261230/README.md)
+verifies probe operation and retains the incomplete process-visibility caveat;
+its diagnostic timings are not qualified isolated rates.
 
 ## Reuse at the right scope
 
