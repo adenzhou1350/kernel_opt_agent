@@ -83,3 +83,34 @@ returned to zero used memory with no visible compute processes. An earlier
 different-device attempt was rejected at 100% utilization before child launch.
 All profiler timings stay diagnostic; neither this capture nor its kernel name
 qualifies a performance limit, accumulation implementation or model accuracy.
+
+## Copy activity and byte accounting
+
+CPU-only analysis of the **same retained trace**, with no new GPU capture,
+also binds 20 `aten::copy_` calls to Runtime API `cudaMemcpyAsync` and
+`Memcpy DtoD` activities: ten calls each at 8 and 256 MiB, including warmups.
+[copy-path.json](copy-path.json) retains their correlations and raw durations.
+These are memcpy activity records, not the GEMM kernel's resource metadata;
+they do not identify a physical copy engine, cache hit or DRAM transaction.
+
+Kineto's `memory bandwidth (GB/s)` uses **one payload** divided by activity
+duration, as shown in the [pinned implementation](https://github.com/pytorch/kineto/blob/7a731b6ae01cfc2b1fc75d83a91f84e682e43fd7/libkineto/src/CuptiActivity.cpp#L187-L203).
+The quick-reference script instead counts logical read plus write, `2 * bytes`.
+For one activity at the same duration, the latter convention is exactly twice
+the former. Neither measures physical memory traffic. The
+[trace writer](https://github.com/pytorch/kineto/blob/7a731b6ae01cfc2b1fc75d83a91f84e682e43fd7/libkineto/src/output_json.cpp#L590-L602)
+converts nanoseconds to microseconds for the JSON duration. This is source-level
+field interpretation, not attestation of the wheel's Kineto binary.
+
+The reference's CUDA-event samples span a different interval and exclude
+warmups. Do not compare their median with all ten activity durations as if the
+timing windows and sample sets matched. Reproduce the offline analysis with
+the standard-library-only [reader](analyze_copy_path.py):
+
+```sh
+python analyze_copy_path.py /private/trace.json /private/profile.json /fresh/copy-path.json
+```
+
+It verifies the trace hash and one-to-one CPU/API/activity matches, and rejects
+missing or ambiguous correlations. This observation does not populate a
+DRAM-bandwidth handoff or qualify a physical roof.

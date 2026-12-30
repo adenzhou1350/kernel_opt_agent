@@ -270,6 +270,10 @@ Its separate [profiled-path example](examples/b300-fp8-reference-smoke-20261230/
 shows CPU/Driver-API/kernel correlation and launch-resource metadata. It also
 demonstrates why Kineto's grid-average `blocks per SM` must not be read as
 concurrent residency; profiler estimates remain distinct from measured activity.
+The same trace's [copy-path analysis](examples/b300-fp8-reference-smoke-20261230/README.md#copy-activity-and-byte-accounting)
+maps local copies to memcpy activities and distinguishes the profiler's one-payload
+byte convention from the probe's logical read-plus-write convention. Neither
+supplies measured physical DRAM transactions or a memory ceiling.
 
 For an explicitly authorized two-GPU transfer question, the optional
 [`torch_peer_reference.py`](probes/torch_peer_reference.py) requires exactly two

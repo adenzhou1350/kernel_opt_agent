@@ -1,0 +1,186 @@
+{
+  "status": "COPY_ACTIVITY_PATH_OBSERVED",
+  "trace_sha256": "b503c31809c83f7d410a0fc9d8e3858e49ed9f9d26a19edd95f69aaae9fa03aa",
+  "reference_sha256": "61743909a636a206abfa1b58e32c588cc9a26a7f73bda75b3171b00b57277f0d",
+  "device_model": "NVIDIA B300 SXM6 AC",
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "matched_copy_calls": 20,
+  "groups": [
+    {
+      "buffer_bytes": 8388608,
+      "observed_path": "aten::copy_ -> cudaMemcpyAsync -> Memcpy DtoD",
+      "calls_including_warmups": [
+        {
+          "cpu_external_id": 6,
+          "cuda_correlation": 29,
+          "activity_duration_us": 3.04,
+          "reported_payload_GB_s": 2759.4105263157894,
+          "logical_read_plus_write_GB_s_same_duration": 5518.821052631579
+        },
+        {
+          "cpu_external_id": 7,
+          "cuda_correlation": 35,
+          "activity_duration_us": 2.975,
+          "reported_payload_GB_s": 2819.700168067227,
+          "logical_read_plus_write_GB_s_same_duration": 5639.400336134454
+        },
+        {
+          "cpu_external_id": 8,
+          "cuda_correlation": 41,
+          "activity_duration_us": 2.944,
+          "reported_payload_GB_s": 2849.391304347826,
+          "logical_read_plus_write_GB_s_same_duration": 5698.782608695652
+        },
+        {
+          "cpu_external_id": 9,
+          "cuda_correlation": 61,
+          "activity_duration_us": 2.944,
+          "reported_payload_GB_s": 2849.391304347826,
+          "logical_read_plus_write_GB_s_same_duration": 5698.782608695652
+        },
+        {
+          "cpu_external_id": 10,
+          "cuda_correlation": 90,
+          "activity_duration_us": 2.944,
+          "reported_payload_GB_s": 2849.391304347826,
+          "logical_read_plus_write_GB_s_same_duration": 5698.782608695652
+        },
+        {
+          "cpu_external_id": 11,
+          "cuda_correlation": 116,
+          "activity_duration_us": 2.976,
+          "reported_payload_GB_s": 2818.7526881720432,
+          "logical_read_plus_write_GB_s_same_duration": 5637.5053763440865
+        },
+        {
+          "cpu_external_id": 12,
+          "cuda_correlation": 142,
+          "activity_duration_us": 2.912,
+          "reported_payload_GB_s": 2880.703296703297,
+          "logical_read_plus_write_GB_s_same_duration": 5761.406593406594
+        },
+        {
+          "cpu_external_id": 13,
+          "cuda_correlation": 168,
+          "activity_duration_us": 2.976,
+          "reported_payload_GB_s": 2818.7526881720432,
+          "logical_read_plus_write_GB_s_same_duration": 5637.5053763440865
+        },
+        {
+          "cpu_external_id": 14,
+          "cuda_correlation": 194,
+          "activity_duration_us": 2.943,
+          "reported_payload_GB_s": 2850.359497111791,
+          "logical_read_plus_write_GB_s_same_duration": 5700.718994223582
+        },
+        {
+          "cpu_external_id": 15,
+          "cuda_correlation": 220,
+          "activity_duration_us": 2.944,
+          "reported_payload_GB_s": 2849.391304347826,
+          "logical_read_plus_write_GB_s_same_duration": 5698.782608695652
+        }
+      ],
+      "cuda_event_sample_ms": [
+        0.03718400001525879,
+        0.01974399946630001,
+        0.01820800080895424,
+        0.01744000054895878,
+        0.017952000722289085,
+        0.01600000075995922,
+        0.01759999990463257
+      ],
+      "timing_boundary": "Activity durations include warmups; event samples exclude warmups and span a different interval. Do not pair or compare their medians as equivalent measurements."
+    },
+    {
+      "buffer_bytes": 268435456,
+      "observed_path": "aten::copy_ -> cudaMemcpyAsync -> Memcpy DtoD",
+      "calls_including_warmups": [
+        {
+          "cpu_external_id": 26,
+          "cuda_correlation": 313,
+          "activity_duration_us": 88.417,
+          "reported_payload_GB_s": 3036.0163317009174,
+          "logical_read_plus_write_GB_s_same_duration": 6072.032663401835
+        },
+        {
+          "cpu_external_id": 27,
+          "cuda_correlation": 319,
+          "activity_duration_us": 84.513,
+          "reported_payload_GB_s": 3176.262302840983,
+          "logical_read_plus_write_GB_s_same_duration": 6352.524605681966
+        },
+        {
+          "cpu_external_id": 28,
+          "cuda_correlation": 325,
+          "activity_duration_us": 84.002,
+          "reported_payload_GB_s": 3195.5841051403536,
+          "logical_read_plus_write_GB_s_same_duration": 6391.168210280707
+        },
+        {
+          "cpu_external_id": 29,
+          "cuda_correlation": 345,
+          "activity_duration_us": 84.065,
+          "reported_payload_GB_s": 3193.1892702075775,
+          "logical_read_plus_write_GB_s_same_duration": 6386.378540415155
+        },
+        {
+          "cpu_external_id": 30,
+          "cuda_correlation": 374,
+          "activity_duration_us": 84.385,
+          "reported_payload_GB_s": 3181.0802393790364,
+          "logical_read_plus_write_GB_s_same_duration": 6362.160478758073
+        },
+        {
+          "cpu_external_id": 31,
+          "cuda_correlation": 400,
+          "activity_duration_us": 84.513,
+          "reported_payload_GB_s": 3176.262302840983,
+          "logical_read_plus_write_GB_s_same_duration": 6352.524605681966
+        },
+        {
+          "cpu_external_id": 32,
+          "cuda_correlation": 426,
+          "activity_duration_us": 84.545,
+          "reported_payload_GB_s": 3175.0600981725706,
+          "logical_read_plus_write_GB_s_same_duration": 6350.120196345141
+        },
+        {
+          "cpu_external_id": 33,
+          "cuda_correlation": 452,
+          "activity_duration_us": 84.449,
+          "reported_payload_GB_s": 3178.669445464126,
+          "logical_read_plus_write_GB_s_same_duration": 6357.338890928252
+        },
+        {
+          "cpu_external_id": 34,
+          "cuda_correlation": 478,
+          "activity_duration_us": 84.545,
+          "reported_payload_GB_s": 3175.0600981725706,
+          "logical_read_plus_write_GB_s_same_duration": 6350.120196345141
+        },
+        {
+          "cpu_external_id": 35,
+          "cuda_correlation": 504,
+          "activity_duration_us": 84.385,
+          "reported_payload_GB_s": 3181.0802393790364,
+          "logical_read_plus_write_GB_s_same_duration": 6362.160478758073
+        }
+      ],
+      "cuda_event_sample_ms": [
+        0.09756799787282944,
+        0.09487999975681305,
+        0.09324800223112106,
+        0.0923520028591156,
+        0.09356799721717834,
+        0.09279999881982803,
+        0.09363199770450592
+      ],
+      "timing_boundary": "Activity durations include warmups; event samples exclude warmups and span a different interval. Do not pair or compare their medians as equivalent measurements."
+    }
+  ],
+  "physical_dram_transactions_measured": false,
+  "physical_copy_engine_or_cache_attribution": false,
+  "scope": "Correlated memcpy activity and byte-accounting conventions only; neither a compute-kernel residency record nor a calibrated memory ceiling. Profiler timings stay diagnostic."
+}
