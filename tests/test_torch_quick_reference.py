@@ -16,6 +16,32 @@ DEVICE = "GPU-12345678-1234-5678-1234-567812345678"
 
 
 class QuickReferenceTests(unittest.TestCase):
+    def test_invalid_input_pattern_precedes_device_access(self):
+        torch = SimpleNamespace(cuda=Mock())
+        with self.assertRaisesRegex(ValueError, "input pattern"):
+            probe.run_probe(torch, input_pattern="unknown")
+        torch.cuda.device_count.assert_not_called()
+
+    def test_reference_math_policy_is_restored_after_device_query_failure(self):
+        matmul = SimpleNamespace(
+            allow_bf16_reduced_precision_reduction=True, allow_tf32=True
+        )
+        torch = SimpleNamespace(
+            backends=SimpleNamespace(cuda=SimpleNamespace(matmul=matmul)),
+            cuda=SimpleNamespace(
+                device_count=Mock(return_value=1),
+                get_device_properties=Mock(return_value=SimpleNamespace(uuid=DEVICE)),
+                mem_get_info=Mock(side_effect=RuntimeError("query failed")),
+            ),
+            full=Mock(),
+        )
+        with patch.dict(os.environ, {"CUDA_VISIBLE_DEVICES": DEVICE}):
+            with self.assertRaisesRegex(RuntimeError, "query failed"):
+                probe.run_probe(torch, input_pattern="rademacher")
+        self.assertTrue(matmul.allow_bf16_reduced_precision_reduction)
+        self.assertTrue(matmul.allow_tf32)
+        torch.full.assert_not_called()
+
     def test_matched_rate_arithmetic(self):
         copy = probe.summarize([3, 1, 2], 2 * 8 * 1024**2, "bytes/s", "copy")
         self.assertEqual(copy["median_ms"], 2)

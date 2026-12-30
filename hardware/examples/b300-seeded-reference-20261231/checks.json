@@ -1,0 +1,260 @@
+{
+  "status": "SEEDED_INPUT_NUMERICAL_AND_PATH_CHECKS_PASSED",
+  "published_probe_sha256": "8686ca7acf7d68538c529f538068a364f14e57436f5eabdf079878d4cce75b9d",
+  "published_source_difference": "Only CLI help text/formatting differs from native probe bytes; all non-main AST nodes match.",
+  "results": [
+    {
+      "mode": "fp8",
+      "device_model": "NVIDIA B300 SXM6 AC",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]",
+      "torch": "2.11.0+cu130",
+      "cuda": "13.0",
+      "native_probe_sha256": "f258f836d667b0bb4b8d67978f4d72ac774ee12c96c23e766fd4f7580179dd38",
+      "worker_sha256": "4884ee9d4701ea8a3b78bd38f3d73041e30e209b9c06f9b78104ceb894c3d517",
+      "trace_sha256": "5d8119f3466240161f1d358790deb06ead7e7d99c34185b5bb02f1d8022fee89",
+      "trace_bytes": 361046,
+      "inputs": {
+        "pattern": "rademacher",
+        "seed": 20261231,
+        "a_values": [
+          -0.125,
+          0.125
+        ],
+        "b_values": [
+          -0.25,
+          0.25
+        ],
+        "reference_allows_tf32": false
+      },
+      "all_output_elements_equal_fp32_reference_after_bf16_cast": true,
+      "shapes": [
+        [
+          2048,
+          2048,
+          2048
+        ],
+        [
+          4096,
+          4096,
+          4096
+        ]
+      ],
+      "cuda_event_samples_ms": [
+        [
+          0.05692800134420395,
+          0.04291199892759323,
+          0.04105599969625473,
+          0.035392001271247864,
+          0.03497600182890892,
+          0.036479998379945755,
+          0.03667199984192848
+        ],
+        [
+          0.07168000191450119,
+          0.06665600091218948,
+          0.07119999825954437,
+          0.0623680017888546,
+          0.07088000327348709,
+          0.06217600032687187,
+          0.06278400123119354
+        ]
+      ],
+      "fp32_reference_cpu_calls": 2,
+      "matched_probe_call_count": 20,
+      "shape_groups": [
+        {
+          "shape": [
+            2048,
+            2048,
+            2048
+          ],
+          "matched_calls_including_warmups": 10,
+          "launch_category": "cuda_driver",
+          "launch": "cuLaunchKernelEx",
+          "kernel": "nvjet_sm103_qqtst_128x256_128x6_2x2_2cta_h_bz_TNT"
+        },
+        {
+          "shape": [
+            4096,
+            4096,
+            4096
+          ],
+          "matched_calls_including_warmups": 10,
+          "launch_category": "cuda_driver",
+          "launch": "cuLaunchKernelEx",
+          "kernel": "nvjet_sm103_qqtst_128x256_128x6_2x2_2cta_h_bz_TNT"
+        }
+      ],
+      "input_layouts": {
+        "a": "row-major",
+        "b": "column-major"
+      },
+      "math_policy_restoration_checked": true,
+      "peak_torch_allocated_bytes": 603981824,
+      "capture_wall_seconds": 28.807548137847334,
+      "admission": {
+        "zero_utilization_samples": 3,
+        "device_reserve_mib": 16384,
+        "host_reserve_gib": 32,
+        "deadline_seconds": 120,
+        "torch_allocator_cap_bytes": 1073741824,
+        "memory_before_and_after_mib": 0,
+        "sampled_guard_failure": null,
+        "forced_child_cleanup": false,
+        "cooperative_locks_released": true
+      },
+      "nvml_snapshot_before": {
+        "pstate": "P0",
+        "sm_clock_MHz": "120",
+        "memory_clock_MHz": "3996",
+        "power_draw_W": "186.44",
+        "power_limit_W": "1100.00",
+        "temperature_C": "38",
+        "memory_used_MiB": "0",
+        "memory_free_MiB": "274107",
+        "gpu_utilization_percent": "0"
+      },
+      "nvml_snapshot_after": {
+        "pstate": "P0",
+        "sm_clock_MHz": "2032",
+        "memory_clock_MHz": "3996",
+        "power_draw_W": "241.40",
+        "power_limit_W": "1100.00",
+        "temperature_C": "40",
+        "memory_used_MiB": "0",
+        "memory_free_MiB": "274107",
+        "gpu_utilization_percent": "0"
+      }
+    },
+    {
+      "mode": "bf16",
+      "device_model": "NVIDIA B300 SXM6 AC",
+      "python": "3.12.13 (main, Mar  4 2026, 09:23:07) [GCC 11.4.0]",
+      "torch": "2.11.0+cu130",
+      "cuda": "13.0",
+      "native_probe_sha256": "f258f836d667b0bb4b8d67978f4d72ac774ee12c96c23e766fd4f7580179dd38",
+      "worker_sha256": "41053cc8861083338d18e0a9c093a3063df893cba7a9aa6220577a4e3a1b0385",
+      "trace_sha256": "7d071d44646609a0007ddc6285364d0aba3dcf1849a5f9a07e1208b7380ae50e",
+      "trace_bytes": 292551,
+      "inputs": {
+        "pattern": "rademacher",
+        "seed": 20261231,
+        "a_values": [
+          -0.125,
+          0.125
+        ],
+        "b_values": [
+          -0.25,
+          0.25
+        ],
+        "reference_allows_tf32": false
+      },
+      "all_output_elements_equal_fp32_reference_after_bf16_cast": true,
+      "shapes": [
+        [
+          2048,
+          2048,
+          2048
+        ],
+        [
+          4096,
+          4096,
+          4096
+        ]
+      ],
+      "cuda_event_samples_ms": [
+        [
+          0.03200000151991844,
+          0.02735999971628189,
+          0.026655999943614006,
+          0.02454400062561035,
+          0.024032000452280045,
+          0.025728000327944756,
+          0.024000000208616257
+        ],
+        [
+          0.09087999910116196,
+          0.08928000181913376,
+          0.08636800199747086,
+          0.08646400272846222,
+          0.08767999708652496,
+          0.10134399682283401,
+          0.08620800077915192
+        ]
+      ],
+      "fp32_reference_cpu_calls": 2,
+      "matched_probe_call_count": 20,
+      "shape_groups": [
+        {
+          "shape": [
+            2048,
+            2048,
+            2048
+          ],
+          "matched_calls_including_warmups": 10,
+          "launch_category": "cuda_driver",
+          "launch": "cuLaunchKernelEx",
+          "kernel": "nvjet_sm103_tst_128x256_64x6_2x2_2cta_h_bz_NNT"
+        },
+        {
+          "shape": [
+            4096,
+            4096,
+            4096
+          ],
+          "matched_calls_including_warmups": 10,
+          "launch_category": "cuda_driver",
+          "launch": "cuLaunchKernelEx",
+          "kernel": "nvjet_sm103_tst_128x256_64x6_2x2_2cta_h_bz_NNT"
+        }
+      ],
+      "input_layouts": {
+        "a": "row-major",
+        "b": "row-major"
+      },
+      "math_policy_restoration_checked": true,
+      "peak_torch_allocated_bytes": 603981824,
+      "capture_wall_seconds": 47.431144944857806,
+      "admission": {
+        "zero_utilization_samples": 3,
+        "device_reserve_mib": 16384,
+        "host_reserve_gib": 32,
+        "deadline_seconds": 120,
+        "torch_allocator_cap_bytes": 1073741824,
+        "memory_before_and_after_mib": 243044,
+        "sampled_guard_failure": null,
+        "forced_child_cleanup": false,
+        "cooperative_locks_released": true
+      },
+      "nvml_snapshot_before": {
+        "pstate": "P0",
+        "sm_clock_MHz": "2032",
+        "memory_clock_MHz": "3996",
+        "power_draw_W": "245.17",
+        "power_limit_W": "1100.00",
+        "temperature_C": "43",
+        "memory_used_MiB": "243044",
+        "memory_free_MiB": "31063",
+        "gpu_utilization_percent": "0"
+      },
+      "nvml_snapshot_after": {
+        "pstate": "P0",
+        "sm_clock_MHz": "2032",
+        "memory_clock_MHz": "3996",
+        "power_draw_W": "245.29",
+        "power_limit_W": "1100.00",
+        "temperature_C": "43",
+        "memory_used_MiB": "243044",
+        "memory_free_MiB": "31063",
+        "gpu_utilization_percent": "0"
+      }
+    }
+  ],
+  "earlier_bf16_attempts": "Two busy-GPU admission rejections, no probe child started; retained outside Git.",
+  "limits": [
+    "Fixed signed-dyadic values and two square shapes only; not general quantization/model accuracy.",
+    "Native numerical equality does not prove an algorithm-class work lower bound or vendor peak applicability.",
+    "BF16 shared a device with pre-existing memory. Profiler and clock/load effects remain; no speedup, isolated rates, physical ceiling or cross-precision comparison.",
+    "Capture wall is not measured GPU time. No SASS/counter/physical-traffic or occupancy claim."
+  ]
+}

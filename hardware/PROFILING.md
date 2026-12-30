@@ -245,6 +245,15 @@ The API policy is recorded, but the selected kernel/instructions are not inspect
 Input conversion is outside the timed GEMM. Scalar-scale results do not describe
 per-token/block-scale FP8 kernels or their activation-quantization cost.
 This is neither an FP4 reference nor general quantization-accuracy validation.
+Use `--input-pattern rademacher` with either GEMM dtype for a fixed-seed
+nonconstant check: A contains +/-1/8 and B contains +/-1/4. After timing, it compares
+the final BF16 output tensor against a TF32-disabled FP32 GEMM, then restores the caller's
+TF32/reduction policy. Input generation and the reference are outside the
+timed operation. The chosen dyadic products and these reduction sizes are
+exact in FP32; the final BF16 rounding is part of the comparison. This limited
+alphabet and two shapes do not establish general numerical accuracy or a peak.
+The [B300 seeded-input checks](examples/b300-seeded-reference-20261231/README.md)
+retain separate native FP8/BF16 numerical and path observations with their scopes.
 It does not install, compile source, profile, change clocks, or reserve resources.
 A failed attempt can leave an empty output file; use a new path for another run.
 An empty process list alone does not prove idleness: visibility can be restricted

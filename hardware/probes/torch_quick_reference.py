@@ -22,6 +22,8 @@ UUID_PATTERN = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 COPY_BYTES = (8 * 1024**2, 256 * 1024**2)
 MM_SIZES = (2048, 4096)
 MM_DTYPES = ("bfloat16", "float8_e4m3fn")
+INPUT_PATTERNS = ("constant", "rademacher")
+INPUT_SEED = 20261231
 WARMUPS, REPEATS = 3, 7
 MEMORY_BUDGET = 1024**3
 
@@ -83,10 +85,14 @@ def timed(torch, operation):
     return samples
 
 
-def run_probe(torch, device_uuid=None, matmul_dtype="bfloat16"):
+def run_probe(
+    torch, device_uuid=None, matmul_dtype="bfloat16", input_pattern="constant"
+):
     began = time.monotonic()
     if matmul_dtype not in MM_DTYPES:
         raise ValueError("Unsupported matmul input dtype")
+    if input_pattern not in INPUT_PATTERNS:
+        raise ValueError("Unsupported matmul input pattern")
     visible = os.environ.get("CUDA_VISIBLE_DEVICES", "")
     selected = normalize_uuid(device_uuid or visible, require_prefix=True)
     if normalize_uuid(visible, require_prefix=True) != selected:
@@ -105,8 +111,13 @@ def run_probe(torch, device_uuid=None, matmul_dtype="bfloat16"):
             raise RuntimeError("FP8 requires float8_e4m3fn and aten._scaled_mm.out")
     matmul = torch.backends.cuda.matmul
     old_reduction = matmul.allow_bf16_reduced_precision_reduction
+    old_tf32 = matmul.allow_tf32 if input_pattern == "rademacher" else None
     matmul.allow_bf16_reduced_precision_reduction = False
     try:
+        if old_tf32 is not None:
+            matmul.allow_tf32 = False
+            if matmul.allow_tf32 is not False:
+                raise RuntimeError("Cannot disable TF32 for the FP32 reference")
         if matmul.allow_bf16_reduced_precision_reduction is not False:
             raise RuntimeError("Cannot enforce full-precision BF16 reductions")
         free_bytes, _ = torch.cuda.mem_get_info(0)
@@ -136,8 +147,24 @@ def run_probe(torch, device_uuid=None, matmul_dtype="bfloat16"):
                 results.append(result)
                 del source, target
             for n in MM_SIZES:
-                a = torch.full((n, n), 0.5, dtype=torch.bfloat16, device="cuda:0")
-                b = torch.full((n, n), 0.25, dtype=torch.bfloat16, device="cuda:0")
+                if input_pattern == "constant":
+                    a = torch.full((n, n), 0.5, dtype=torch.bfloat16, device="cuda:0")
+                    b = torch.full((n, n), 0.25, dtype=torch.bfloat16, device="cuda:0")
+                else:
+                    generator = torch.Generator(device="cuda:0").manual_seed(INPUT_SEED)
+                    signs = torch.randint(
+                        0,
+                        2,
+                        (2, n, n),
+                        dtype=torch.int8,
+                        device="cuda:0",
+                        generator=generator,
+                    )
+                    a, b = [
+                        (2 * signs[index] - 1).to(torch.bfloat16) / divisor
+                        for index, divisor in enumerate((8, 4))
+                    ]
+                    del signs
                 c = torch.empty_like(a)
                 if scaled_mm is None:
 
@@ -177,7 +204,11 @@ def run_probe(torch, device_uuid=None, matmul_dtype="bfloat16"):
                         "layouts": {"a": "row-major", "b": "column-major"},
                     }
                 samples = timed(torch, operation)
-                expected = torch.full_like(c, n / 8)
+                expected = (
+                    torch.full_like(c, n / 8)
+                    if input_pattern == "constant"
+                    else torch.mm(a.float(), b.float()).to(c.dtype)
+                )
                 if not torch.equal(c, expected):
                     raise RuntimeError(f"{matmul_dtype} mm sanity failed")
                 result = summarize(
@@ -186,7 +217,11 @@ def run_probe(torch, device_uuid=None, matmul_dtype="bfloat16"):
                 result.update(
                     **mode,
                     shape=[n, n, n],
-                    sanity=f"exact constant result {n / 8}",
+                    sanity=(
+                        f"exact constant result {n / 8}"
+                        if input_pattern == "constant"
+                        else "exact BF16 output against TF32-disabled FP32 GEMM on signed dyadic inputs"
+                    ),
                 )
                 results.append(result)
                 del a, b, c, expected, operation
@@ -218,16 +253,25 @@ def run_probe(torch, device_uuid=None, matmul_dtype="bfloat16"):
                 ),
             },
             "execution": "eager; same buffers reused; CUDA event pair synchronized each repeat",
+            "matmul_inputs": {
+                "pattern": input_pattern,
+                "seed": INPUT_SEED if input_pattern == "rademacher" else None,
+                "a_values": [-0.125, 0.125] if input_pattern == "rademacher" else [0.5],
+                "b_values": [-0.25, 0.25] if input_pattern == "rademacher" else [0.25],
+                "reference_allows_tf32": False if old_tf32 is not None else None,
+            },
             "warmups": WARMUPS,
             "repeats": REPEATS,
             "results": results,
             "peak_allocated_bytes": peak,
             "elapsed_wall_seconds": time.monotonic() - began,
             "limitations": "Not an upper bound; copy traffic is logical, cache/DRAM residency unverified; "
-            "constant sanity is not general numerical validation; clock/load observations are caller-owned",
+            "the fixed constant or signed-dyadic checks are not general numerical validation; clock/load observations are caller-owned",
         }
     finally:
         matmul.allow_bf16_reduced_precision_reduction = old_reduction
+        if old_tf32 is not None:
+            matmul.allow_tf32 = old_tf32
 
 
 def main(argv=None):
@@ -236,12 +280,18 @@ def main(argv=None):
     parser.add_argument("--device", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--matmul-dtype", choices=MM_DTYPES, default="bfloat16")
+    parser.add_argument(
+        "--input-pattern",
+        choices=INPUT_PATTERNS,
+        default="constant",
+        help="constant sanity or fixed-seed signed inputs checked against FP32",
+    )
     args = parser.parse_args(argv)
     selected, output = validate_config(args.device, args.output, os.environ)
     with output.open("x", encoding="utf-8") as stream:
         import torch
 
-        result = run_probe(torch, selected, args.matmul_dtype)
+        result = run_probe(torch, selected, args.matmul_dtype, args.input_pattern)
         result["elapsed_wall_seconds"] = time.monotonic() - began
         json.dump(result, stream, indent=2, allow_nan=False)
         stream.write("\n")
