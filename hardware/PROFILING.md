@@ -256,6 +256,34 @@ UUID-bound empirical handoff, observed clock drift and the difference between
 logical copy traffic and a physical memory-bandwidth claim. Reuse its method
 and conditions; do not treat its four rates as universal device capacities.
 
+For an explicitly authorized two-GPU transfer question, the optional
+[`torch_peer_reference.py`](probes/torch_peer_reference.py) requires exactly two
+ordered full UUIDs and observes peer access in both directions before allocating:
+
+```sh
+CUDA_VISIBLE_DEVICES=GPU-<source-uuid>,GPU-<target-uuid> timeout 120 /existing/python \
+  hardware/probes/torch_peer_reference.py \
+  --devices GPU-<source-uuid> GPU-<target-uuid> \
+  --output /fresh/task-private/peer.json
+```
+
+Keep `torch_quick_reference.py` beside it. Coordinate both devices, retain live
+load/process/topology/clock observations and use an outer timeout/resource
+guard. The probe uses 8/256 MiB uint8 buffers, three warmups and eight samples
+per direction, alternating which direction runs first. It checks a changing
+first byte and the complete constant tail, with <1 GiB peak Torch allocation
+per GPU. This limited pattern is not general memory-copy validation.
+
+Rates count **one payload**, not the local-copy read+write convention. Timing
+covers the host `copy_` call and synchronization on both devices; it includes
+runtime/host and cache effects. [Torch supports cross-GPU copy operations](https://docs.pytorch.org/docs/stable/notes/cuda.html#cuda-semantics),
+but peer access and an NVLink topology label do not attribute a measured route
+or establish a physical link ceiling. These are sequential one-way results,
+not simultaneous bidirectional, NCCL or aggregate-fabric bandwidth. A shared
+device smoke can check operation/UUID mapping, but its timings do not qualify
+an isolated performance baseline. Retain that distinction and do not attach
+peer-copy rates to the handoff's single-device DRAM-bandwidth field.
+
 ## Reuse at the right scope
 
 Cache three different things rather than rediscovering everything each time:
