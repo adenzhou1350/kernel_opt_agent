@@ -293,6 +293,18 @@ SHA256 and any additional context. Assumptions are captured at calculation time,
 so a caller's later list edits do not rewrite an already returned report.
 Retaining an evidence string does not verify its truth or applicability.
 
+For an optional interleaved deterministic-output comparison,
+`paired-compare` retains its existing reproducible output-parity requirement.
+Its v2 report binds the actual CSV snapshot, names the complete/incomplete
+selected-arm pairs, and counts rows belonging to other arms. Duplicate selected
+observations, ambiguous required columns and nonpositive/nonfinite selected
+timings are rejected. Missing selected-arm observations keep the available
+paired deltas visible but make the decision `INCONCLUSIVE`; they are not silently
+dropped to obtain an acceptance. Complete valid inputs retain the previous
+median-delta calculation. The interval does not model temporal correlation or
+multiple testing. Use an analysis matching the task's numerical contract; do
+not fabricate bitwise parity merely to use this optional deterministic helper.
+
 ### Worked example with a real SKU
 
 ```sh
