@@ -12,6 +12,8 @@ interface ran both 2048 and 4096 square GEMMs; their complete constant outputs
 matched 256 and 512 respectively. This is limited API/data-pattern sanity, not
 general quantization accuracy, an inspected Tensor Core instruction path or FP4
 support. The default BF16 mode and both logical-copy cases also passed.
+Input conversion is outside the timed GEMM; this scalar-scale path does not
+measure per-token/block-scale FP8 or activation-quantization overhead in MoE.
 
 The first controller completed BF16 but rejected its next capture before child
 launch: the task script reused a single-use admission guard. That failure is

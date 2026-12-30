@@ -242,6 +242,8 @@ inputs and BF16 output: row-major A, column-major B, scalar FP32 scales of 1,
 and `use_fast_accum=False`. This requires the installed Torch's private
 `aten._scaled_mm.out` interface; missing support fails without a BF16 fallback.
 The API policy is recorded, but the selected kernel/instructions are not inspected.
+Input conversion is outside the timed GEMM. Scalar-scale results do not describe
+per-token/block-scale FP8 kernels or their activation-quantization cost.
 This is neither an FP4 reference nor general quantization-accuracy validation.
 It does not install, compile source, profile, change clocks, or reserve resources.
 A failed attempt can leave an empty output file; use a new path for another run.
