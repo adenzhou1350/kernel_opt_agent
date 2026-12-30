@@ -54,15 +54,17 @@ def estimate(model):
         unit = row.get("unit")
         if unit not in ("bytes", "FLOP", "instructions"):
             raise ValueError(f"{name}: unit must be bytes, FLOP or instructions")
+        term = {"resource": name, "unit": unit, "lower_us": None, "reference_us": None}
         minimum = row.get("minimum_work")
         if minimum is not None:
             number(minimum, f"{name} minimum_work")
             text(row.get("minimum_work_basis"), f"{name} minimum_work_basis")
-        term = {"resource": name, "unit": unit, "lower_us": None, "reference_us": None}
+            term.update(minimum_work=minimum, minimum_work_basis=row["minimum_work_basis"])
         upper = row.get("upper_rate_per_second")
         if upper is not None:
             number(upper, f"{name} upper_rate_per_second", positive=True)
             text(row.get("upper_rate_basis"), f"{name} upper_rate_basis")
+            term.update(upper_rate_per_second=upper, upper_rate_basis=row["upper_rate_basis"])
             if minimum is not None:
                 term["lower_us"] = number(minimum / upper * 1e6, f"{name} lower_us")
         if term["lower_us"] is None:
@@ -72,6 +74,10 @@ def estimate(model):
             number(measured, f"{name} measured_rate_per_second", positive=True)
             text(row.get("measurement_basis"), f"{name} measurement_basis")
             reference_work = number(row.get("reference_work"), f"{name} reference_work")
+            term.update(
+                reference_work=reference_work, measured_rate_per_second=measured,
+                measurement_basis=row["measurement_basis"],
+            )
             if minimum is not None and reference_work < minimum:
                 raise ValueError(
                     f"{name}: reference_work is below claimed minimum_work"
@@ -85,9 +91,10 @@ def estimate(model):
                 )
         terms.append(term)
     dependency = model.get("dependency_lower_us")
+    dependency_basis = None
     if dependency is not None:
         number(dependency, "dependency_lower_us")
-        text(model.get("dependency_basis"), "dependency_basis")
+        dependency_basis = text(model.get("dependency_basis"), "dependency_basis")
     else:
         unknowns.append("dependency path not modeled")
     lower_terms = [row["lower_us"] for row in terms if row["lower_us"] is not None]
@@ -98,9 +105,10 @@ def estimate(model):
         row["reference_us"] for row in terms if row["reference_us"] is not None
     ]
     observed = model.get("observed_us")
+    observation_basis = None
     if observed is not None:
         number(observed, "observed_us", positive=True)
-        text(model.get("observation_basis"), "observation_basis")
+        observation_basis = text(model.get("observation_basis"), "observation_basis")
     if lower is not None and observed is not None and observed < lower:
         contradictions.append("observed time is below the conditional lower bound")
     contradicted = bool(contradictions)
@@ -115,8 +123,11 @@ def estimate(model):
         if lower is not None
         else "NO_BOUND",
         "conditional_lower_us": lower,
+        "dependency_lower_us": dependency,
+        "dependency_basis": dependency_basis,
         "empirical_resource_reference_us": max(references) if references else None,
         "observed_us": observed,
+        "observation_basis": observation_basis,
         "conditional_speedup_ceiling": gap,
         "limiting_known_resources": [
             row["resource"]
@@ -124,7 +135,7 @@ def estimate(model):
             if lower is not None and row["lower_us"] == lower
         ],
         "terms": terms,
-        "assumptions": assumptions,
+        "assumptions": list(assumptions),
         "unknowns": unknowns,
         "contradictions": contradictions,
         "limitations": [

@@ -272,6 +272,14 @@ conditional arithmetic, never an automatic certificate, PR decision or proof
 that the given implementation is optimal. For deeper conditional-bound research,
 see the existing optional performance-limit tools.
 
+The report retains the work/rate inputs and their supplied basis beside each
+computed resource term, plus the dependency-path and observed-time basis when
+present. This makes the arithmetic explainable after copying the report to a
+fresh agent; the original model file remains necessary to check its recorded
+SHA256 and any additional context. Assumptions are captured at calculation time,
+so a caller's later list edits do not rewrite an already returned report.
+Retaining an evidence string does not verify its truth or applicability.
+
 ### Worked example with a real SKU
 
 ```sh

@@ -82,6 +82,37 @@ class HardwareProfileTests(unittest.TestCase):
         self.assertIsNone(report["conditional_speedup_ceiling"])
         self.assertEqual(report["empirical_resource_reference_us"], 12.5)
 
+    def test_report_retains_inputs_and_evidence_for_each_resource_term(self):
+        data = model()
+        report = profile.estimate(data)
+        term = report["terms"][0]
+        supplied = data["resources"][0]
+        for key in (
+            "minimum_work", "minimum_work_basis", "upper_rate_per_second",
+            "upper_rate_basis", "reference_work", "measured_rate_per_second",
+            "measurement_basis",
+        ):
+            with self.subTest(field=key):
+                self.assertEqual(term.get(key), supplied[key])
+        self.assertEqual(report.get("observation_basis"), data["observation_basis"])
+
+    def test_dependency_only_bound_retains_its_explanation(self):
+        data = model()
+        data.update(resources=[], dependency_lower_us=18,
+                    dependency_basis="hypothetical mandatory serial path", observed_us=24)
+        report = profile.estimate(data)
+        self.assertEqual(report["conditional_lower_us"], 18)
+        self.assertEqual(report.get("dependency_lower_us"), 18)
+        self.assertEqual(report.get("dependency_basis"), data["dependency_basis"])
+        self.assertEqual(report["limiting_known_resources"], [])
+
+    def test_returned_assumptions_do_not_change_with_the_callers_list(self):
+        data = model()
+        assumptions = list(data["assumptions"])
+        report = profile.estimate(data)
+        data["assumptions"].append("Added after the calculation")
+        self.assertEqual(report["assumptions"], assumptions)
+
     def test_impossible_observation_is_not_super_peak_efficiency(self):
         data = model()
         data["observed_us"] = 9
