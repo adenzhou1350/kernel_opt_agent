@@ -185,6 +185,49 @@ def build_handoff(profile, *, profile_sha256, device_uuid=None, rates=None):
             raise ValueError("topology affinities must map UUIDs to objects")
         affinity = copy.deepcopy(affinities.get(device_uuid, {}))
     observations = checked_rates(rates, device_uuid, profile_sha256)
+    nvlink = profile.get("nvlink", {})
+    if not isinstance(nvlink, dict):
+        raise ValueError("nvlink must be an object")
+    nvlink_status, nvlink_links = "NOT_QUERIED", []
+    if nvlink:
+        if nvlink.get("device_uuid") != device_uuid:
+            nvlink_status = "OTHER_DEVICE"
+            warnings.append(
+                "Captured NVLink data belongs to another UUID; no links attached."
+            )
+        else:
+            nvlink_status = nvlink.get("status", "UNAVAILABLE")
+            warnings.extend(nvlink.get("unknowns", []))
+            if nvlink_status == "OBSERVED":
+                rows = nvlink.get("links")
+                if not isinstance(rows, list) or not 1 <= len(rows) <= 128:
+                    raise ValueError(
+                        "observed NVLink data needs a bounded nonempty link list"
+                    )
+                seen = set()
+                for row in rows:
+                    if (
+                        not isinstance(row, dict)
+                        or type(row.get("index")) is not int
+                        or row["index"] < 0
+                        or row["index"] in seen
+                        or row.get("state") not in ("ACTIVE", "INACTIVE", "SLEEP")
+                    ):
+                        raise ValueError("malformed or duplicate NVLink row")
+                    seen.add(row["index"])
+                    rate = row.get("reported_rate")
+                    if row["state"] == "ACTIVE":
+                        if not isinstance(rate, dict) or rate.get("unit") not in (
+                            "GB/s",
+                            "MB/s",
+                        ):
+                            raise ValueError(
+                                "active NVLink needs a unit-labelled reported rate"
+                            )
+                        number(rate.get("value"), "NVLink reported rate", positive=True)
+                    elif rate is not None:
+                        raise ValueError("inactive NVLink cannot carry an active rate")
+                nvlink_links = copy.deepcopy(rows)
     host = profile.get("host_metadata", {})
     if not isinstance(host, dict):
         raise ValueError("host_metadata must be an object")
@@ -250,10 +293,15 @@ def build_handoff(profile, *, profile_sha256, device_uuid=None, rates=None):
         "topology_status": topology.get("status", "NOT_QUERIED"),
         "observed_external_links": links,
         "observed_cpu_numa_affinity": affinity,
+        "nvlink_status": nvlink_status,
+        "observed_nvlink_links": nvlink_links,
         "query_provenance": {
             "management": profile.get("evidence", {}),
             "cuda": driver.get("evidence", {}),
             "topology": topology.get("evidence", {}),
+            "nvlink": nvlink.get("evidence", {})
+            if nvlink.get("device_uuid") == device_uuid
+            else {},
         },
         "logical_resource_model": {
             "basis": "Generic NVIDIA logical model, not measured physical wiring or an exhaustive path graph",
@@ -333,6 +381,12 @@ def render_handoff(report):
         f"Topology status: {cell(report['topology_status'])}.",
         "No observed links is not proof of no connectivity. Topology labels do not provide achieved transfer rates.",
     ]
+    nvlinks = report["observed_nvlink_links"]
+    lines.append(
+        f"NVLink status: {cell(report['nvlink_status'])}; {len(nvlinks)} reported links, "
+        f"{sum(row['state'] == 'ACTIVE' for row in nvlinks)} active. "
+        "Per-link reported rates are in the captured profile JSON; direction, aggregate capacity and achieved bandwidth UNKNOWN."
+    )
     if report["observed_cpu_numa_affinity"]:
         lines.append(
             f"Reported CPU/NUMA affinity (not latency or bandwidth): {cell(report['observed_cpu_numa_affinity'])}."

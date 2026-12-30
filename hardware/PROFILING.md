@@ -82,6 +82,49 @@ Keep actual DMA payload throughput in the empirical measurements.
 [PCI-SIG raw rate convention](https://pcisig.com/what-bit-rates-does-pcie-50-specification-support-and-how-does-it-compare-prior-pcie-generations)
 and [PCIe 6.0 framing](https://pcisig.com/pci-express-6.0-specification).
 
+When an optimization depends on NVLink, the installed management tool can add
+passive detail without launching a CUDA workload. Select one exact UUID and
+check `nvidia-smi nvlink --help` before using version-dependent queries:
+
+```sh
+nvidia-smi nvlink --status --id GPU-<exact-UUID>
+nvidia-smi nvlink --capabilities --id GPU-<exact-UUID>
+nvidia-smi nvlink --pcibusid --id GPU-<exact-UUID>
+nvidia-smi nvlink --getLinkWidth --id GPU-<exact-UUID>
+```
+
+Retain the original output, command/version and before/after device mapping.
+[NVIDIA documents](https://docs.nvidia.com/deploy/nvidia-smi/index.html#nvlink)
+that status reports active links' bandwidth; it is not a timed application
+transfer. Keep that reported value/unit separate from an empirical rate, and
+establish its direction, overhead and shared-fabric assumptions before deriving
+an aggregate bound. A peer-access capability is not proof that a caller uses it.
+Remote addresses such as `FFFFFFFF:FF:FF.0` do not identify a GPU peer; leave the
+remote endpoint unknown rather than inventing direct GPU-to-GPU wiring.
+
+A B300 SXM6 check with driver 595.71.05 returned 18 active status entries at
+53.125 GB/s and `Full` link width, but only placeholder remote addresses. Its
+bandwidth-mode query returned not-supported; NVIDIA deprecates that interface
+for Blackwell and newer devices. This is query-behavior evidence, not measured
+collective bandwidth or a reason to reinstall the runtime. The newer
+`--dataRate` query accounts for FEC overhead, but must not be assumed available
+when installed help omits it. No clocks, modes, widths or counters need changing
+for discovery. `hardware-profile --topology` captures the matrix only. To include
+passive per-link status and remote PCI observations for one exact UUID, use:
+
+```sh
+python scripts/kernel_opt.py hardware-profile inspect --nvlink GPU-<exact-UUID> \
+  --output runs/new-card/profile.json
+```
+
+This opt-in checks the management inventory before and after the queries and
+retains tool version, installed help and command outputs. Unsupported text or an
+identity mismatch stays unknown. It does not set controls or read/reset traffic
+counters. The handoff summarizes reported links; per-link rates retain their
+original units in the JSON. Placeholder remote PCI addresses remain null, and
+even a real PCI address does not establish a GPU peer. These observations never
+become automatic `handoff --rates` evidence or an aggregate throughput bound.
+
 The older `hardware-discover` tool can compile its CUDA device-property helper;
 it is not required for this first-layer handoff.
 

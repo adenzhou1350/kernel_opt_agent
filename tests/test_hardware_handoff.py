@@ -79,6 +79,76 @@ class HardwareHandoffTests(unittest.TestCase):
             data or snapshot(), profile_sha256="a" * 64, device_uuid="GPU-b", **kwargs
         )
 
+    def test_nvlink_preserves_pcie_rdma_without_creating_performance_rates(self):
+        data = snapshot()
+        data["nvlink"] = {
+            "status": "OBSERVED",
+            "device_uuid": "GPU-b",
+            "links": [
+                {
+                    "index": 0,
+                    "state": "ACTIVE",
+                    "reported_rate": {"value": 53.125, "unit": "GB/s"},
+                    "remote_pci_bus_id": None,
+                }
+            ],
+            "unknowns": [],
+        }
+        data["host_metadata"] = {
+            "devices": [{
+                "uuid": "GPU-b",
+                "identity_status": "SAME_BDF_UUID_MATCH",
+                "pci_link": {
+                    "current_link_speed": "2.5 GT/s PCIe",
+                    "current_link_width": "16",
+                    "max_link_speed": "32.0 GT/s PCIe",
+                    "max_link_width": "16",
+                },
+            }],
+            "rdma_ports": [{"device": "mlx5_0", "state": "4: ACTIVE"}],
+            "rdma_device_visibility": {"status": "DIRECTORY_ABSENT", "nodes": []},
+        }
+        report = self.report(data)
+        self.assertEqual(report["nvlink_status"], "OBSERVED")
+        self.assertEqual(report["observed_nvlink_links"], data["nvlink"]["links"])
+        self.assertEqual(
+            report["pcie_endpoint_raw_limits"]["current"]["raw_bytes_per_second_per_direction"],
+            5_000_000_000,
+        )
+        self.assertEqual(report["host_rdma_port_observations"], data["host_metadata"]["rdma_ports"])
+        self.assertEqual(report["host_rdma_device_observation"]["status"], "DIRECTORY_ABSENT")
+        self.assertEqual(report["supplied_rates_not_independently_verified"], [])
+        self.assertIn("1 reported links, 1 active", handoff.render_handoff(report))
+        self.assertIn("achieved bandwidth UNKNOWN", handoff.render_handoff(report))
+        self.assertIn("5 GB/s raw per direction", handoff.render_handoff(report))
+        self.assertIn("DIRECTORY_ABSENT", handoff.render_handoff(report))
+        data["nvlink"]["device_uuid"] = "GPU-a"
+        report = self.report(data)
+        self.assertEqual(report["nvlink_status"], "OTHER_DEVICE")
+        self.assertEqual(report["observed_nvlink_links"], [])
+        self.assertEqual(report["query_provenance"]["nvlink"], {})
+
+    def test_nvlink_rejects_corrupted_rate_and_duplicate_link_rows(self):
+        for links in (
+            [{"index": 0, "state": "ACTIVE", "reported_rate": None}],
+            [{"index": 0, "state": "INACTIVE", "reported_rate": None}] * 2,
+            [
+                {
+                    "index": 0,
+                    "state": "ACTIVE",
+                    "reported_rate": {"value": 3, "unit": "TFLOP/s"},
+                }
+            ],
+        ):
+            data = snapshot()
+            data["nvlink"] = {
+                "status": "OBSERVED",
+                "device_uuid": "GPU-b",
+                "links": links,
+            }
+            with self.assertRaises(ValueError):
+                self.report(data)
+
     def test_uuid_join_ignores_cuda_ordinal_and_keeps_missing_rates_unknown(self):
         data = snapshot()
         original = copy.deepcopy(data)

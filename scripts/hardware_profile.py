@@ -163,6 +163,11 @@ def main(argv=None):
         action="store_true",
         help="query management topology with before/after UUID checks; no transfers",
     )
+    inspect.add_argument(
+        "--nvlink",
+        metavar="GPU-UUID",
+        help="passive NVLink status for one full UUID; reported rates are not measured bandwidth",
+    )
     analyze = commands.add_parser(
         "estimate", help="offline arithmetic, not an automatic peak finder"
     )
@@ -203,6 +208,10 @@ def main(argv=None):
                 from hardware_topology import inspect_topology
 
                 result["topology"] = inspect_topology(result["devices"])
+            if args.nvlink:
+                from hardware_nvlink import inspect_nvlink
+
+                result["nvlink"] = inspect_nvlink(result["devices"], args.nvlink)
         elif args.command == "estimate":
             raw = args.model.read_bytes()
             result = estimate(
