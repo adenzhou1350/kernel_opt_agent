@@ -189,6 +189,19 @@ snapshots; recheck identity/runtime/load before execution.
    and compare paired correct production runs. An optimization can change the
    bottleneck: update the model rather than blindly accumulating speedups.
 
+`service-curve-fit-v2` fits OLS to per-x median timings. Each bootstrap replicate
+resamples the original number of timings within every x group, recomputes its
+median, then refits that same statistic. The output states the seed, percentile
+convention and independence assumption. Singleton groups cannot estimate repeat
+variability; two x values and a perfect fit do not validate a linear law.
+Paired or autocorrelated timing series need a matching resampling design, and
+these conditional percentile intervals are neither coverage guarantees nor
+hardware ceilings. See the [SciPy bootstrap method description](https://docs.scipy.org/doc/scipy-1.15.3/reference/generated/scipy.stats.bootstrap.html)
+for the same-size-resample/statistic distinction; this tool uses the standard
+library, not SciPy's default BCa interval. Historical v1 files remain unchanged:
+their slope percentiles used one raw observation per x, rather than resampled
+medians, and must not be interpreted as v2 uncertainty estimates.
+
 For a cheap first reference, an optional existing-Torch example is included:
 
 ```sh
