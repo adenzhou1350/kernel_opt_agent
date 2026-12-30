@@ -1,0 +1,24 @@
+{
+  "device": "One full HGX B300 GPU under the vendor's rated operating conditions; not a captured instance qualification",
+  "workload": "A generic 4096x4096x4096 dense E4M3 matrix product with BF16 output, with inputs already converted and scaled",
+  "assumptions": [
+    "Use classical dot products for arbitrary dense inputs: N^3 multiplications and N^2*(N-1) additions. Exclude sparsity, low-rank/value-specific shortcuts and changes to the numerical contract. This is an algorithm-class assumption, not a universal matrix-multiplication lower-bound theorem.",
+    "Charge this work to the FP8 Tensor Core resource. Assume the published dense FP8 peak is an applicable upper capacity for the selected accumulation mode and clock/power configuration; this example does not verify that instruction or runtime mapping.",
+    "The source describes a full HGX B300 GPU. A queried device name alone does not establish the same SKU, partition or operating conditions.",
+    "Input quantization, scale construction, allocation, launch/dependency costs and external-memory traffic are not modeled. The compute term alone cannot predict an achievable runtime."
+  ],
+  "resources": [
+    {
+      "name": "dense FP8 Tensor Core work",
+      "unit": "FLOP",
+      "minimum_work": 137422176256,
+      "minimum_work_basis": "4096^2*(2*4096-1): one multiplication per dot-product term and one addition between successive terms. This conservatively omits the first add-to-zero compared with the usual nominal 2*N^3 GEMM count; it does not turn the constant-input quick probe into mandatory work.",
+      "upper_rate_per_second": 4500000000000000,
+      "upper_rate_basis": "NVIDIA Blackwell Ultra datasheet, page 5: individual HGX B300 FP8/FP6 9 PFLOPS with footnote 2 specifying sparse, dense one half. Thus dense FP8 is 4.5e15 FLOP/s per GPU. The DGX B300 page separately lists eight GPUs and 72 PFLOPS sparse, not a single-GPU dense rate. https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf ; https://www.nvidia.com/en-us/data-center/dgx-b300/ ; checked 2026-12-30. Applicability remains the explicit assumption above."
+    },
+    {
+      "name": "HBM traffic",
+      "unit": "bytes"
+    }
+  ]
+}

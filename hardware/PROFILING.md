@@ -388,6 +388,25 @@ interval. A CUDA event around an ordinary copy does not establish those
 conditions. Keep the observed latency empty until a matching experiment.
 [NVIDIA reference memory rate](https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/)
 
+The [B300 dense-FP8 example](examples/b300-dense-fp8-gemm.json) also runs through
+`hardware-profile estimate --model hardware/examples/b300-dense-fp8-gemm.json`.
+It assumes a full HGX B300 at the applicable rated conditions and classical
+4096-square dense dot products. The conservative work count is
+`N^2 * (2*N - 1)`, yielding a **30.538 us compute-only conditional lower bound**.
+The [vendor datasheet, page 5](https://dam-cdn.nvd.orangelogic.com/AssetLink/1k0p832eq8r5ca0u5383ie5o4tp3bst1.pdf)
+lists 9 PFLOPS sparse FP8 per HGX B300 GPU; its footnote gives half that for
+dense. The [DGX specification](https://www.nvidia.com/en-us/data-center/dgx-b300/)
+lists 72 PFLOPS sparse across eight GPUs. Using 72 instead of 4.5 PFLOPS here
+would understate this time floor by 16x.
+
+This model leaves memory traffic and dependency costs unknown, supplies no
+observed time, and produces no speedup ceiling. Verify the exact instance,
+accumulation path and operating conditions before applying the rate. The
+constant-input quick-probe timings are not observations for this generic-input
+algorithm model: their data can admit shortcuts, and the shared-device smoke
+does not qualify an isolated performance reference. The example's purpose is
+to carry scope and units into the next analysis, not claim a measured optimum.
+
 The archived 5090 CUDA Graph probe instead measures separate one-direction
 kernels. Recomputing each median from its 25 event samples, then dividing
 logical bytes by time, gives these historical rates in decimal TB/s.
