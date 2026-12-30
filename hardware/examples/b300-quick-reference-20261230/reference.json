@@ -1,0 +1,159 @@
+{
+  "status": "empirical_reference",
+  "device_properties": {
+    "name": "NVIDIA B300 SXM6 AC",
+    "major": 10,
+    "minor": 3,
+    "total_memory": 287421038592,
+    "multi_processor_count": 148,
+    "warp_size": 32
+  },
+  "torch_version": "2.11.0+cu130",
+  "cuda_version": "13.0",
+  "backend": {
+    "allow_bf16_reduced_precision_reduction": false,
+    "accumulation": "FP32 accumulation policy; backend kernel not inspected"
+  },
+  "execution": "eager; same buffers reused; CUDA event pair synchronized each repeat",
+  "warmups": 3,
+  "repeats": 7,
+  "results": [
+    {
+      "samples_ms": [
+        0.021983999758958817,
+        0.022975999861955643,
+        0.01548799965530634,
+        0.011807999573647976,
+        0.011935999616980553,
+        0.010623999871313572,
+        0.012128000147640705
+      ],
+      "median_ms": 0.012128000147640705,
+      "work_per_call": 16777216,
+      "rate_per_second": 1383345629597.78,
+      "unit": "bytes/s",
+      "rate_formula": "2 * buffer_bytes / median_seconds",
+      "status": "empirical_reference",
+      "operation": "Tensor.copy_",
+      "dtype": "float32",
+      "buffer_bytes": 8388608,
+      "working_set_bytes": 16777216,
+      "sanity": "exact constant 1.0 copy"
+    },
+    {
+      "samples_ms": [
+        0.0902400016784668,
+        0.08854400366544724,
+        0.08956799656152725,
+        0.08857599645853043,
+        0.08873599767684937,
+        0.08796799927949905,
+        0.08668799698352814
+      ],
+      "median_ms": 0.08857599645853043,
+      "work_per_call": 536870912,
+      "rate_per_second": 6061133190314.744,
+      "unit": "bytes/s",
+      "rate_formula": "2 * buffer_bytes / median_seconds",
+      "status": "empirical_reference",
+      "operation": "Tensor.copy_",
+      "dtype": "float32",
+      "buffer_bytes": 268435456,
+      "working_set_bytes": 536870912,
+      "sanity": "exact constant 1.0 copy"
+    },
+    {
+      "samples_ms": [
+        0.02876799926161766,
+        0.02489599958062172,
+        0.024512000381946564,
+        0.024320000782608986,
+        0.02304000034928322,
+        0.02287999913096428,
+        0.022112000733613968
+      ],
+      "median_ms": 0.024320000782608986,
+      "work_per_call": 17179869184,
+      "rate_per_second": 706409072004848.4,
+      "unit": "FLOP/s",
+      "rate_formula": "2 * n**3 / median_seconds",
+      "status": "empirical_reference",
+      "operation": "torch.mm",
+      "dtype": "bfloat16",
+      "shape": [
+        2048,
+        2048,
+        2048
+      ],
+      "sanity": "exact constant result 256.0"
+    },
+    {
+      "samples_ms": [
+        0.08553600311279297,
+        0.08479999750852585,
+        0.08451200276613235,
+        0.08204799890518188,
+        0.08287999778985977,
+        0.08249600231647491,
+        0.08508799970149994
+      ],
+      "median_ms": 0.08451200276613235,
+      "work_per_call": 137438953472,
+      "rate_per_second": 1626265488611492.0,
+      "unit": "FLOP/s",
+      "rate_formula": "2 * n**3 / median_seconds",
+      "status": "empirical_reference",
+      "operation": "torch.mm",
+      "dtype": "bfloat16",
+      "shape": [
+        4096,
+        4096,
+        4096
+      ],
+      "sanity": "exact constant result 512.0"
+    }
+  ],
+  "peak_allocated_bytes": 603981824,
+  "elapsed_wall_seconds": 13.221735423896462,
+  "limitations": "Not an upper bound; copy traffic is logical, cache/DRAM residency unverified; constant sanity is not general numerical validation; clock/load observations are caller-owned",
+  "probe_source": {
+    "source_commit": "0d36d031025132d50be19645ae05004e112e805a",
+    "source_path": "hardware/probes/torch_quick_reference.py",
+    "path": "torch_quick_reference.py",
+    "sha256": "949ae97debabc47f6532c95e8ebf70b515ca37e14bea17a1796858d009d6a2e3",
+    "bytes": 7939
+  },
+  "observation_scope": {
+    "attempts": 1,
+    "guarded_command_wall_seconds": 20.79129610490054,
+    "admission": "Three zero-used-memory, zero-utilization, empty-visible-process samples under two site cooperating locks",
+    "runtime_guard": "64 GiB device-free and 32 GiB host-available reserves; 1 GiB Torch allocator cap; 120-second outer capture deadline",
+    "postflight": "Selected device returned to zero used MiB and empty visible compute-process list; locks released",
+    "conditions_fields": [
+      "pstate",
+      "sm_clock_MHz",
+      "memory_clock_MHz",
+      "power_W",
+      "power_limit_W",
+      "temperature_C"
+    ],
+    "conditions_before": [
+      "P0",
+      "135",
+      "3996",
+      "188.46",
+      "1100.00",
+      "40"
+    ],
+    "conditions_after": [
+      "P0",
+      "2032",
+      "3996",
+      "240.77",
+      "1100.00",
+      "36"
+    ],
+    "concurrency": "Other GPUs on the shared host were occupied; no whole-host exclusivity or complete process visibility claimed",
+    "uncertainty": "Seven sequential samples from one process. Clocks were not fixed or measured during each sample; early samples drift. No confidence interval or cross-run reproducibility established"
+  }
+}

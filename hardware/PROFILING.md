@@ -250,6 +250,12 @@ served it; large logical copy traffic is not automatically DRAM transactions.
 Use a matched operator probe next only if its answer changes a decision.
 `hardware-profile` never launches calibration or installs an environment.
 
+The [B300 existing-runtime example](examples/b300-quick-reference-20261230/README.md)
+retains one completed copy/BF16-GEMM probe and its raw samples. It illustrates
+UUID-bound empirical handoff, observed clock drift and the difference between
+logical copy traffic and a physical memory-bandwidth claim. Reuse its method
+and conditions; do not treat its four rates as universal device capacities.
+
 ## Reuse at the right scope
 
 Cache three different things rather than rediscovering everything each time:
