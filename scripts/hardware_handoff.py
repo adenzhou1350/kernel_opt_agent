@@ -15,9 +15,12 @@ CAPACITIES = {
     "l2_cache_bytes": ("L2 capacity", "bytes"),
     "shared_memory_per_sm_bytes": ("Shared memory per SM", "bytes"),
     "registers_per_sm": ("Registers per SM", "32-bit registers"),
+    "registers_per_block": ("Registers per block limit", "32-bit registers"),
     "shared_memory_per_block_bytes": ("Default shared memory limit per block", "bytes"),
+    "shared_memory_per_block_optin_bytes": ("Opt-in shared memory limit per block", "bytes"),
     "max_threads_per_sm": ("Resident threads per SM limit", "threads"),
     "max_threads_per_block": ("Threads per block limit", "threads"),
+    "max_blocks_per_sm": ("Resident blocks per SM limit", "blocks"),
     "memory_bus_width_bits": ("Device memory bus width", "bits"),
 }
 
@@ -30,7 +33,7 @@ GUIDANCE = [
     "Capacity is not throughput. Do not infer CUDA/Tensor core counts, instruction support, TFLOP/s or bandwidth from the device name, SM count, bus width or nominal clock alone.",
     "Supplied documented_upper and empirical_reference rates are claims with conditions, not verified facts. Check exact precision, dense/sparse mode, clock regime, resource boundary and source before use. Empirical rates cannot certify a physical bound.",
     "Prioritize uncertainties that can improve a current or reusable future decision. Use applicable official evidence and informative matched probes within the task budget; do not require all gaps to be measured before ordinary work.",
-    "Use final-binary resources and matched production profiling to check register/shared-memory occupancy, spills, issue/dependency stalls and actual backend reachability.",
+    "Use final-binary resources and matched production profiling to check register/shared-memory occupancy, spills, issue/dependency stalls and actual backend reachability. Distinguish default and opt-in shared-memory limits; check per-function opt-in and total static plus dynamic bytes before using the latter. Device limits alone do not give kernel occupancy.",
     "Recheck runtime/UUID/load before GPU work. Use existing authority, isolated environment/cache and coordinated idle devices; never preempt/reset/stop other tasks. This snapshot is not a lease or idle guarantee.",
     'Reuse relevant scoped evidence when useful; python scripts/kernel_opt.py knowledge search "<suspected bottleneck>" is one entry point, not a mandatory method. Prior advice can be revised or rejected. Return the requested tested result or an evidence-backed stop; discovery alone cannot establish speedup or PR readiness.',
 ]

@@ -79,6 +79,61 @@ class HardwareHandoffTests(unittest.TestCase):
             data or snapshot(), profile_sha256="a" * 64, device_uuid="GPU-b", **kwargs
         )
 
+    def test_default_optin_and_block_limits_are_visible_and_independent(self):
+        data = snapshot()
+        data["cuda_driver"]["devices"][0]["attributes"].update(
+            shared_memory_per_block_bytes=49152,
+            shared_memory_per_block_optin_bytes=98304,
+            shared_memory_per_sm_bytes=131072,
+            registers_per_sm=65536,
+            registers_per_block=32768,
+            max_blocks_per_sm=32,
+        )
+        original = copy.deepcopy(data)
+        report = self.report(data)
+        facts = {row["id"]: row for row in report["capacity_facts"]}
+        expected = {
+            "shared_memory_per_block_bytes": (49152, "bytes"),
+            "shared_memory_per_block_optin_bytes": (98304, "bytes"),
+            "shared_memory_per_sm_bytes": (131072, "bytes"),
+            "registers_per_block": (32768, "32-bit registers"),
+            "registers_per_sm": (65536, "32-bit registers"),
+            "max_blocks_per_sm": (32, "blocks"),
+        }
+        rendered = handoff.render_handoff(report)
+        for name, (value, unit) in expected.items():
+            with self.subTest(resource=name):
+                row = facts[name]
+                self.assertEqual((row["value"], row["unit"]), (value, unit))
+                self.assertIn(f"| {row['label']} | {value} | {unit} |", rendered)
+        self.assertIn("Default", facts["shared_memory_per_block_bytes"]["label"])
+        self.assertIn("Opt-in", facts["shared_memory_per_block_optin_bytes"]["label"])
+        self.assertTrue(
+            any("per-function opt-in" in g for g in report["next_layer_guidance"])
+        )
+        self.assertEqual(report["supplied_rates_not_independently_verified"], [])
+        self.assertEqual(data, original)
+
+    def test_missing_block_limits_are_not_inferred_from_other_capacities(self):
+        data = snapshot()
+        data["cuda_driver"]["devices"][0]["attributes"].update(
+            shared_memory_per_block_bytes=49152,
+            shared_memory_per_sm_bytes=131072,
+            registers_per_sm=65536,
+            max_threads_per_sm=2048,
+            max_threads_per_block=1024,
+        )
+        report = self.report(data)
+        facts = {row["id"]: row for row in report["capacity_facts"]}
+        rendered = handoff.render_handoff(report)
+        for name in ("shared_memory_per_block_optin_bytes", "registers_per_block",
+                     "max_blocks_per_sm"):
+            with self.subTest(resource=name):
+                row = facts[name]
+                self.assertIsNone(row["value"])
+                self.assertEqual(row["basis"], "unknown")
+                self.assertIn(f"| {row['label']} | UNKNOWN |", rendered)
+
     def test_nvlink_preserves_pcie_rdma_without_creating_performance_rates(self):
         data = snapshot()
         data["nvlink"] = {

@@ -46,6 +46,7 @@ Use `handoff --format json` for a programmatic consumer.
   not proof of a full physical GPU; a legacy UUID or mismatched MIG identity
   cannot silently contribute physical-parent capacities. Virtualization and
   visibility restrictions may limit what can be observed.
+
 - On Linux, `--cuda` also reads available proc/sysfs metadata: kernel UUID at
   the same PCI address, PCIe link speed/width and NUMA node, and RDMA port state
   and advertised rate. It separately inventories up to 128 entries under
@@ -61,6 +62,14 @@ Use `handoff --format json` for a programmatic consumer.
   kernel/user-space UUID difference is a mapping question (for example a proxy
   or partition), not proof of a broken device. Keep the runtime observations,
   but resolve the mapping before calling them physical-card capacities.
+
+The capacity table separates default and opt-in shared memory per block from
+the per-SM budget, and exposes register/block and resident-block/SM limits.
+An opt-in device limit is not the function's default dynamic allowance:
+static shared memory plus the configured dynamic ceiling must fit within it.
+See [CUDA 13.2 `cuFuncSetAttribute`](https://docs.nvidia.com/cuda/archive/13.2.0/cuda-driver-api/group__CUDA__EXEC.html).
+Discovery changes no function setting. Missing fields stay unknown; occupancy
+still needs the compiled kernel's resources and applicable allocation rules.
 
 The topology parser accepts color-only ANSI decoration and common mlx5/irdma
 NIC names, preserves the raw output, and gives the matrix query up to 10 seconds
