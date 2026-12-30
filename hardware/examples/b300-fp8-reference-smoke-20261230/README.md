@@ -33,3 +33,53 @@ diagnostics**, not isolated performance references. No cross-precision speedup,
 physical compute/memory ceiling or whole-model benefit is claimed, and no rates
 were attached to a hardware handoff. Reuse the method and explicit precision
 conditions; qualify matched rates separately when they affect a real decision.
+
+## An observed CUDA path
+
+A separate, single-cycle Torch profiler capture on an idle-admitted B300
+completed in 15.76 s. [The sanitized observation](profile-path.json) retains
+20 CPU-operation/launch/kernel correlation pairs: ten calls at each shape,
+including warmups. All used
+`nvjet_sm103_qqtst_128x256_128x6_2x2_2cta_h_bz_TNT` through the Driver API's
+`cuLaunchKernelEx`. Looking only for Runtime API launches would miss these.
+The input type/stride records confirm E4M3 row-major A, column-major B and BF16
+output. This observes this API path; it does not inspect SASS or prove a vLLM
+model reaches it. Constant-output sanity remains the same limited check.
+
+The kernel metadata reports 255 registers/thread, 213280 shared-memory bytes
+and 256 threads/block. Its `blocks per SM` values are 128/148 and 512/148 for
+the two launch grids. In [the pinned Kineto implementation](https://github.com/pytorch/kineto/blob/7a731b6ae01cfc2b1fc75d83a91f84e682e43fd7/libkineto/src/DeviceProperties.cpp#L142-L150),
+that field is total grid blocks divided by SM count, not resident blocks.
+Estimated occupancy was zero despite completed kernels; keep it as an
+estimator output, not measured active warps. Actual residency still needs the
+kernel's allocation rules, function settings and applicable occupancy tools.
+
+To reuse the small Linux [profiling worker](profile_path.py) with an existing
+Torch installation, first coordinate the selected device and verify headroom;
+then use a fresh output directory and an outer timeout:
+
+```sh
+CUDA_VISIBLE_DEVICES=GPU-<full-uuid> timeout 120 /existing/python \
+  hardware/examples/b300-fp8-reference-smoke-20261230/profile_path.py \
+  GPU-<full-uuid> hardware/probes/torch_quick_reference.py \
+  /fresh/task-private/profile.json
+```
+
+It writes `profile.json` and `trace.json`; the trace can contain private paths
+and identifiers, so review it before sharing. GPU activity support must actually
+produce kernel events. Kineto availability or a Python package search alone is
+insufficient. This capture worked even though the `nvidia.cuda_cupti` namespace
+was absent; no package installation was needed. The
+[Torch profiler documentation](https://docs.pytorch.org/docs/2.11/profiler.html)
+describes the opt-in activities, trace export and shape-tracing overhead.
+The published worker differs only in formatting and an import-order comment;
+its executable AST matches the captured worker, with both byte hashes retained.
+
+The worker caps Torch tensor allocation at 1 GiB, CPU time at 90 s and each
+file at 8 MiB; these are not full device/RSS/storage quotas. The native caller
+also used the existing sampled guard and both cooperative locks, checked three
+idle samples, retained 16 GiB device/32 GiB host reserves and verified the target
+returned to zero used memory with no visible compute processes. An earlier
+different-device attempt was rejected at 100% utilization before child launch.
+All profiler timings stay diagnostic; neither this capture nor its kernel name
+qualifies a performance limit, accumulation implementation or model accuracy.

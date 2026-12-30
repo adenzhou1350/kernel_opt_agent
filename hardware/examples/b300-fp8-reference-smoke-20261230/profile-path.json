@@ -1,0 +1,205 @@
+{
+  "status": "PROFILED_API_PATH_OBSERVED",
+  "date": "2026-12-30",
+  "source_sha256": "7130b7bd73da5c13719c1a6463bbae17994b0aad0f593d0113ff02e1bf5bede1",
+  "worker_sha256": "3c77b9a5f55d96f54b16c837e715a0cb69d001bcf7c69855b94b3339da847779",
+  "raw_trace_sha256": "b503c31809c83f7d410a0fc9d8e3858e49ed9f9d26a19edd95f69aaae9fa03aa",
+  "raw_trace_bytes": 292013,
+  "device_model": "NVIDIA B300 SXM6 AC",
+  "sm_count": 148,
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "configuration": {
+    "input_dtype": "float8_e4m3fn",
+    "output_dtype": "bfloat16",
+    "scale_dtype": "float32",
+    "scale_a": 1.0,
+    "scale_b": 1.0,
+    "use_fast_accum": false,
+    "a_layout": "row-major",
+    "b_layout": "column-major",
+    "warmups_per_shape": 3,
+    "sampled_calls_per_shape": 7,
+    "execution": "eager",
+    "profiler": {
+      "record_shapes": true,
+      "with_stack": false,
+      "profile_memory": false
+    }
+  },
+  "sanity": [
+    "exact constant 1.0 copy",
+    "exact constant 1.0 copy",
+    "exact constant result 256.0",
+    "exact constant result 512.0"
+  ],
+  "all_cuda_kernel_event_count": 44,
+  "matched_matmul_call_count": 20,
+  "shape_groups": [
+    {
+      "shape": [
+        2048,
+        2048,
+        2048
+      ],
+      "cpu_operation": "aten::_scaled_mm",
+      "cuda_launch_category": "cuda_driver",
+      "cuda_launch": "cuLaunchKernelEx",
+      "kernel": "nvjet_sm103_qqtst_128x256_128x6_2x2_2cta_h_bz_TNT",
+      "grid": [
+        128,
+        1,
+        1
+      ],
+      "block": [
+        256,
+        1,
+        1
+      ],
+      "registers_per_thread_reported": 255,
+      "shared_memory_bytes_reported": 213280,
+      "blocks_per_sm_reported": 0.864865,
+      "warps_per_sm_reported": 6.918919,
+      "estimated_occupancy_percent_reported": 0,
+      "matched_calls": 10,
+      "correlation_pairs": [
+        {
+          "cpu_external_id": 67,
+          "cuda_correlation": 1871
+        },
+        {
+          "cpu_external_id": 74,
+          "cuda_correlation": 1887
+        },
+        {
+          "cpu_external_id": 81,
+          "cuda_correlation": 1903
+        },
+        {
+          "cpu_external_id": 88,
+          "cuda_correlation": 1933
+        },
+        {
+          "cpu_external_id": 95,
+          "cuda_correlation": 1972
+        },
+        {
+          "cpu_external_id": 102,
+          "cuda_correlation": 2008
+        },
+        {
+          "cpu_external_id": 109,
+          "cuda_correlation": 2044
+        },
+        {
+          "cpu_external_id": 116,
+          "cuda_correlation": 2080
+        },
+        {
+          "cpu_external_id": 123,
+          "cuda_correlation": 2116
+        },
+        {
+          "cpu_external_id": 130,
+          "cuda_correlation": 2152
+        }
+      ]
+    },
+    {
+      "shape": [
+        4096,
+        4096,
+        4096
+      ],
+      "cpu_operation": "aten::_scaled_mm",
+      "cuda_launch_category": "cuda_driver",
+      "cuda_launch": "cuLaunchKernelEx",
+      "kernel": "nvjet_sm103_qqtst_128x256_128x6_2x2_2cta_h_bz_TNT",
+      "grid": [
+        512,
+        1,
+        1
+      ],
+      "block": [
+        256,
+        1,
+        1
+      ],
+      "registers_per_thread_reported": 255,
+      "shared_memory_bytes_reported": 213280,
+      "blocks_per_sm_reported": 3.45946,
+      "warps_per_sm_reported": 27.675676,
+      "estimated_occupancy_percent_reported": 0,
+      "matched_calls": 10,
+      "correlation_pairs": [
+        {
+          "cpu_external_id": 172,
+          "cuda_correlation": 2305
+        },
+        {
+          "cpu_external_id": 179,
+          "cuda_correlation": 2321
+        },
+        {
+          "cpu_external_id": 186,
+          "cuda_correlation": 2337
+        },
+        {
+          "cpu_external_id": 193,
+          "cuda_correlation": 2367
+        },
+        {
+          "cpu_external_id": 200,
+          "cuda_correlation": 2406
+        },
+        {
+          "cpu_external_id": 207,
+          "cuda_correlation": 2442
+        },
+        {
+          "cpu_external_id": 214,
+          "cuda_correlation": 2478
+        },
+        {
+          "cpu_external_id": 221,
+          "cuda_correlation": 2514
+        },
+        {
+          "cpu_external_id": 228,
+          "cuda_correlation": 2550
+        },
+        {
+          "cpu_external_id": 235,
+          "cuda_correlation": 2586
+        }
+      ]
+    }
+  ],
+  "peak_torch_allocated_bytes": 603981824,
+  "capture_wall_seconds": 15.756694180890918,
+  "admission": {
+    "zero_utilization_and_memory_samples": 3,
+    "sampled_device_reserve_mib": 16384,
+    "host_reserve_gib": 32,
+    "timeout_seconds": 120,
+    "torch_allocator_cap_bytes": 1073741824,
+    "child_group_forced_cleanup": false,
+    "postflight_target_memory_mib": 0,
+    "postflight_visible_compute_processes": 0,
+    "cooperative_locks_released": true
+  },
+  "prior_attempt": {
+    "state": "ADMISSION_REJECTED",
+    "command_started": false,
+    "reason": "Different target became 100% busy during repeated admission; no profiler child was launched."
+  },
+  "interpretation": [
+    "Each of 20 CPU scaled-mm operations joins one CUDA launch and one GPU kernel by External id and correlation, with recorded input types, strides and shapes. These launches are cuda_driver/cuLaunchKernelEx, not cuda_runtime/cudaLaunchKernel.",
+    "Reported blocks per SM matches total launch grid blocks divided by 148 SMs. It is not concurrent resident blocks. Warps per SM similarly scales launch density.",
+    "Estimated occupancy is reported as zero despite observed kernel completion. It is retained as an estimator output, not measured active warps or evidence that no kernel ran.",
+    "Kernel names and launch resources do not inspect SASS, establish instruction/accumulation implementation, qualify performance, or prove vLLM/model reachability."
+  ],
+  "field_explanation_source": "https://github.com/pytorch/kineto/blob/7a731b6ae01cfc2b1fc75d83a91f84e682e43fd7/libkineto/src/DeviceProperties.cpp#L142-L216",
+  "field_source_scope": "Pinned submodule source selected by PyTorch v2.11.0; not an attestation of every compiled profiler/library byte.",
+  "reproduction_worker_sha256": "d65ccc23e0339e0b785f33c94fea700a6b51e62aad51a9391dd3dd2c5ae19be8"
+}

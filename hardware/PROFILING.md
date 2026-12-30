@@ -266,6 +266,10 @@ and conditions; do not treat its four rates as universal device capacities.
 The separate [B300 FP8 operational smoke](examples/b300-fp8-reference-smoke-20261230/README.md)
 checks the optional API and default mode on an occupied device. Its diagnostic
 timings do not qualify isolated rates or a cross-precision speedup.
+Its separate [profiled-path example](examples/b300-fp8-reference-smoke-20261230/README.md#an-observed-cuda-path)
+shows CPU/Driver-API/kernel correlation and launch-resource metadata. It also
+demonstrates why Kineto's grid-average `blocks per SM` must not be read as
+concurrent residency; profiler estimates remain distinct from measured activity.
 
 For an explicitly authorized two-GPU transfer question, the optional
 [`torch_peer_reference.py`](probes/torch_peer_reference.py) requires exactly two

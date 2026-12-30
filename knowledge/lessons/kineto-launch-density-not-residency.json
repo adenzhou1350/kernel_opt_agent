@@ -1,0 +1,18 @@
+{
+  "id": "kineto-launch-density-not-residency",
+  "title": "Kineto blocks per SM is launch density, not resident occupancy",
+  "applies_when": "Interpreting CUDA kernel metadata from a Torch/Kineto trace to choose an occupancy or resource experiment.",
+  "lesson": "Check the producer's field calculation. In pinned Kineto, blocks per SM is total grid blocks divided by device SM count; warps per SM multiplies that by launched warps per block. These values can span several execution waves. Correlate actual CPU operators, CUDA launches and kernel events before diagnosing a missing path; launches may appear under cuda_driver rather than cuda_runtime. Treat estimated occupancy separately and verify applicable register/shared-memory allocation and function settings before making a residency claim.",
+  "avoid_when": "Do not transfer these formulas to every profiler/version. A kernel name or zero occupancy estimate does not establish SASS, measured active warps, unsupported execution or optimization headroom. Launch-resource metadata alone does not qualify numerical accuracy or model reachability.",
+  "evidence": [
+    {
+      "url": "https://github.com/pytorch/kineto/blob/7a731b6ae01cfc2b1fc75d83a91f84e682e43fd7/libkineto/src/DeviceProperties.cpp#L142-L216",
+      "note": "PyTorch v2.11.0's selected submodule source separates launch-density arithmetic from the resource-based occupancy estimate; it is not an attestation of all installed binary bytes."
+    },
+    {
+      "url": "https://docs.nvidia.com/cuda/archive/13.1.0/cuda-programming-guide/02-basics/writing-cuda-kernels.html",
+      "note": "CUDA defines occupancy using active warps and discusses per-kernel resource limits; total launched blocks are a different quantity."
+    }
+  ],
+  "status": "validated"
+}
