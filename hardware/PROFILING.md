@@ -125,6 +125,18 @@ original units in the JSON. Placeholder remote PCI addresses remain null, and
 even a real PCI address does not establish a GPU peer. These observations never
 become automatic `handoff --rates` evidence or an aggregate throughput bound.
 
+The public CLI at `a53f18c` was also exercised end to end on an eight-device
+B300 SXM6 container on December 30: `inspect --cuda --topology --nvlink` captured
+all eight management/Driver API UUIDs in agreement, followed by both handoff
+formats from the same profile. The selected instance reported 148 SMs,
+132644864 bytes of L2, 233472 bytes of shared memory per SM and 18 active NVLinks.
+These are instance observations, not universal B300 constants or measured rates.
+The same namespace exposed 13 RDMA sysfs ports but no `/dev/infiniband` directory;
+CUDA compiler/profiler tools were absent from PATH. Driver-only discovery still
+worked. This does not establish verbs access, a complete build environment or
+the absence of those capabilities on the physical host. Keep the captured JSON
+and generated brief together; neither is a workload or transport qualification.
+
 The older `hardware-discover` tool can compile its CUDA device-property helper;
 it is not required for this first-layer handoff.
 
