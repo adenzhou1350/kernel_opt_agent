@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Verify the exact Python import closure before GPU or service startup."""
+"""Verify Python imports with CUDA hidden, before GPU or service startup.
+
+CUDA visibility is forced empty even if inherited or requested otherwise.
+This is framework configuration, not OS device isolation or a sandbox.
+"""
 
 from __future__ import annotations
 
@@ -265,6 +269,7 @@ def evaluate(
 
     environment = dict(inherited_environment)
     environment.update(request["environment_overrides"])
+    environment["CUDA_VISIBLE_DEVICES"] = ""
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     environment["PYTHONPATH"] = os.pathsep.join(str(path) for path in python_paths)
     results = []

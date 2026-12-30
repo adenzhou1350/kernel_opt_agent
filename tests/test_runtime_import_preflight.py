@@ -112,6 +112,35 @@ def test_exact_lazy_import_closure_passes(tmp_path: Path) -> None:
     assert observation["forbidden_loaded_modules"] == []
 
 
+@pytest.mark.parametrize("visibility_override", [None, "GPU-requested-device"])
+def test_cpu_import_hides_inherited_and_requested_cuda_devices(
+    tmp_path: Path, visibility_override: str | None
+) -> None:
+    _, entrypoint = make_package(tmp_path)
+    entrypoint.write_text(
+        "import os\n"
+        "if os.environ.get('CUDA_VISIBLE_DEVICES') != '':\n"
+        "    raise RuntimeError('CPU import still sees configured CUDA devices')\n"
+        + entrypoint.read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    request_path = write_request(tmp_path, entrypoint)
+    request = json.loads(request_path.read_text(encoding="utf-8"))
+    if visibility_override is None:
+        request["environment_overrides"].pop("CUDA_VISIBLE_DEVICES")
+    else:
+        request["environment_overrides"]["CUDA_VISIBLE_DEVICES"] = visibility_override
+    request_path.write_text(json.dumps(request), encoding="utf-8")
+    inherited = {"CUDA_VISIBLE_DEVICES": "GPU-inherited-device"}
+
+    result = evaluate(request, request_path, inherited)
+
+    assert result["decision"] == "READY_FOR_NEXT_PREFLIGHT"
+    assert result["imports"][0]["status"] == "PASS"
+    assert inherited == {"CUDA_VISIBLE_DEVICES": "GPU-inherited-device"}
+    assert request == json.loads(request_path.read_text(encoding="utf-8"))
+
+
 def test_eager_optional_backend_import_fails_closed(tmp_path: Path) -> None:
     _, entrypoint = make_package(tmp_path, eager_backend=True)
     result = run_evaluate(
