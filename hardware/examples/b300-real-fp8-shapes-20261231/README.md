@@ -72,3 +72,58 @@ Do not transfer its rates, numerical checks or peak-FLOP gap to these calls.
 Four short generations do not qualify model accuracy, a speedup or an optimum.
 Use the reached geometry and conversion/dependency costs to choose the next
 matched experiment before implementing an optimization.
+
+## The normal compiler already fuses most of this work
+
+A separate, completed capture removes the eager/compile-mode override and all
+inline Python observers, retaining the same weights, exact prompt bytes,
+sampling and explicit Triton attention. The runtime resolves mode 3,
+`FULL_AND_PIECEWISE` graphs and `custom_ops=['none']`. Both `fuse_norm_quant`
+and `fuse_act_quant` resolve false. These **custom-op** pass flags do not show
+whether Inductor fuses the native expressions.
+
+The [compiled observations](compiled-checks.json) combine the actual CUDA trace
+with three retrieved generated modules. Their executable ASTs, excluding the
+compile-time autotuning docstring, contain five FP8 producer programs:
+
+| Producer in this compiled capture | CUDA invocations |
+| --- | ---: |
+| RMSNorm (+residual/first-layer embedding) with token quantization | 384 |
+| SiLU+Mul with token quantization | 192 |
+| Token quantization without those producers | 192 |
+
+The bodies contain the relevant normalization/activation math, max reduction,
+FP8 conversion and stores. Quantization still happens: it has not become free.
+The old standalone CUDA quantizer's name disappears, but 192 quantizer-only
+Triton calls remain. Generated kernel names also contain `cutlass_scaled_mm`
+because of the consumer node; their reviewed bodies have no dot operation.
+The modules keep external CUTLASS calls, and the CUDA trace retains the same
+768 GEMM kernel invocations. Do not call this a fused GEMM based on its name.
+
+The profile records 32 `cudaGraphLaunch` calls and 2,255 graph-node kernel events.
+The CPU no longer dispatches an individual scaled-MM op for each replayed GEMM;
+its absence is not evidence that the GEMM was removed. Similarly, the observed
+quantizer grids 192/4 are launch geometry; the logical prompt still has 187 tokens.
+Graph padding must be resolved before treating a logical shape as physical work.
+
+This mechanism agrees with the pinned upstream
+[fusion documentation](https://github.com/vllm-project/vllm/blob/06035c5850b19853ecb1a39cf33e5a427cc9a425/docs/design/fusions.md#rmsnorm--quantization-fuse_norm_quant)
+and [`QuantFP8.forward_native`](https://github.com/vllm-project/vllm/blob/06035c5850b19853ecb1a39cf33e5a427cc9a425/vllm/model_executor/layers/quantization/input_quant_fp8.py#L189).
+That quantizer file matches the retained runtime byte-for-byte; this is not an
+entire current-main execution. A missing dynamic-token entry in the custom
+activation-fusion map therefore does not establish a missing dense compiled
+optimization. Opaque MoE/EP kernels and forced custom-op modes remain separate
+contracts; another author's CUDA MoE work is not qualified by this example.
+
+Each mode reproduces its own warmup/profile outputs, but two of the four short
+generated token sequences differ **between** modes. This does not establish an
+accuracy improvement, regression or numerical equivalence. No benchmark speedup
+is reported: the separate captures also differ in instrumentation and startup
+compilation/cache costs. The compiled capture's 205.91s includes that startup.
+Guards pass, existing device memory returns unchanged, locks release and all 19
+bound source files remain unchanged; no new model, install or source patch.
+
+Decision: do not implement a generic missing RMSNorm/SiLU-token-quant fusion on
+this reached path. Inspect the remaining workload-specific costs and numerical
+contract before choosing a candidate. An absent custom pass or eager cost alone
+would have sent the investigation toward work the compiler already performs.

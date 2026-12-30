@@ -290,6 +290,9 @@ prefill/decode calls. Its small rectangular GEMMs and per-token quantization
 show why square-reference rates cannot be transferred directly to model calls.
 It retains a default-attention dependency failure and the explicit diagnostic
 configuration rather than presenting a fallback as default-serving success.
+Its [compiled follow-up](examples/b300-real-fp8-shapes-20261231/README.md#the-normal-compiler-already-fuses-most-of-this-work)
+shows observed native-expression fusion with custom fusion flags disabled;
+inspect generated work rather than using those flags as a missing-fusion test.
 
 For an explicitly authorized two-GPU transfer question, the optional
 [`torch_peer_reference.py`](probes/torch_peer_reference.py) requires exactly two

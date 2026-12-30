@@ -1,0 +1,186 @@
+{
+  "scope": "Compiled/graph inventory on the same diagnostic workload; no performance or accuracy qualification",
+  "eager_reference": "checks.json",
+  "runtime": {
+    "torch": "2.14.0+cu132",
+    "vllm": "0.36.0rc1.dev968+g7e8f855cd",
+    "transformers": "5.25.1",
+    "compressed-tensors": "0.20.1"
+  },
+  "same_input_bytes_as_eager": true,
+  "resolved": {
+    "compilation_mode": 3,
+    "cudagraph_mode": "FULL_AND_PIECEWISE",
+    "capture_sizes": [
+      1,
+      2,
+      3,
+      4,
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      80,
+      96,
+      112,
+      128,
+      160,
+      192,
+      224,
+      256
+    ],
+    "linear_backend": "auto",
+    "attention_backend": "AttentionBackendEnum.TRITON_ATTN",
+    "pass_flags": {
+      "fuse_norm_quant": false,
+      "fuse_act_quant": false,
+      "fuse_attn_quant": false
+    }
+  },
+  "resolved_custom_ops": [
+    "none"
+  ],
+  "observed": {
+    "cuda_graph_launches": 32,
+    "gpu_kernel_events": 2429,
+    "gpu_graph_kernel_events": 2255,
+    "cutlass_gpu_kernel_count": 768,
+    "same_cutlass_kernel_inventory_as_eager": true,
+    "old_named_native_quant_kernel_count": 0,
+    "quantization_producer_families": {
+      "token-quant-only": 192,
+      "rms-plus-token-quant": 384,
+      "silu-plus-token-quant": 192
+    },
+    "reviewed_generated_kernels": [
+      {
+        "name": "triton_per_fused__to_copy_abs_amax_clamp_cutlass_scaled_mm_div_mul_reciprocal_unsqueeze_view_0",
+        "family": "token-quant-only",
+        "cuda_calls": 192,
+        "source_sha256": "a6f077bed717700c9556c219bbb6ca1f51b7b95d0bee5efbcbe8186febbe70ce",
+        "body_ast_sha256": "9bf6f9d95d57f72e1efdcbf0d9bf1e4f35759f810cb2130c1aae6651c02a7ef8",
+        "module_sha256": [
+          "34c45c39d344d0b3f1ca5e72ab5d74a61b8d0ac438d55ef1ca3436016361253e",
+          "901a9a228ce7b131365fa7952efe0b4fe16b67cd55668f07468eeaf04bbf530b"
+        ]
+      },
+      {
+        "name": "triton_per_fused__to_copy_abs_add_amax_clamp_cutlass_scaled_mm_div_mul_reciprocal_rms_norm_unsqueeze_view_1",
+        "family": "rms-plus-token-quant",
+        "cuda_calls": 192,
+        "source_sha256": "8550da5c935c9c88df76ee5d1673caa4a51f4a12bc5297c162295169557e23bf",
+        "body_ast_sha256": "ed12658f25a98912713a1bce00ded6c5376bfd7f9de189cc7b12c62cd1370064",
+        "module_sha256": [
+          "34c45c39d344d0b3f1ca5e72ab5d74a61b8d0ac438d55ef1ca3436016361253e",
+          "901a9a228ce7b131365fa7952efe0b4fe16b67cd55668f07468eeaf04bbf530b"
+        ]
+      },
+      {
+        "name": "triton_red_fused__to_copy_abs_amax_clamp_cutlass_scaled_mm_div_mul_reciprocal_silu_slice_unsqueeze_view_2",
+        "family": "silu-plus-token-quant",
+        "cuda_calls": 192,
+        "source_sha256": "51537bf79e3e5412a2ceec97bcf7af7d6e454ada90eb55c054524ecbed1c5d99",
+        "body_ast_sha256": "8442b15fb705b61408ce7d128d8aca78a0a9634ffcbe74aead68e7d734fed5aa",
+        "module_sha256": [
+          "34c45c39d344d0b3f1ca5e72ab5d74a61b8d0ac438d55ef1ca3436016361253e",
+          "901a9a228ce7b131365fa7952efe0b4fe16b67cd55668f07468eeaf04bbf530b"
+        ]
+      },
+      {
+        "name": "triton_per_fused__to_copy_abs_add_amax_clamp_cutlass_scaled_mm_div_mul_reciprocal_rms_norm_unsqueeze_view_3",
+        "family": "rms-plus-token-quant",
+        "cuda_calls": 184,
+        "source_sha256": "11c36b6ade9071b269eed091e82ab6d6f206498be9e103f011d91bcf6037e7e5",
+        "body_ast_sha256": "352ce9e249a1787eb94e81092d1d264e5a71167f9b9afeef6ddd99b93142a64b",
+        "module_sha256": [
+          "34c45c39d344d0b3f1ca5e72ab5d74a61b8d0ac438d55ef1ca3436016361253e"
+        ]
+      },
+      {
+        "name": "triton_per_fused__to_copy_abs_amax_clamp_cutlass_scaled_mm_div_embedding_mul_reciprocal_rms_norm_unsqueeze_view_0",
+        "family": "rms-plus-token-quant",
+        "cuda_calls": 8,
+        "source_sha256": "5cbe7af0036ce83c7f08ef3eaeb13169dc61691256b8275461df7f36b78d582c",
+        "body_ast_sha256": "8088caa75874164b394f09e03633d2592cef18941250ecbe1d0f73fb5cf9399d",
+        "module_sha256": [
+          "3386ba09ff66bb58465e90bce07ccc16c126bb6d960dd9f8e078707c170c926f"
+        ]
+      }
+    ],
+    "generated_module_sha256": {
+      "901a9a228ce7b131365fa7952efe0b4fe16b67cd55668f07468eeaf04bbf530b": 86665,
+      "34c45c39d344d0b3f1ca5e72ab5d74a61b8d0ac438d55ef1ca3436016361253e": 114405,
+      "3386ba09ff66bb58465e90bce07ccc16c126bb6d960dd9f8e078707c170c926f": 58756
+    },
+    "native_cutlass_external_call_sites": 8,
+    "standalone_quant_launch_grids": {
+      "[192, 1, 1]": 24,
+      "[4, 1, 1]": 168
+    },
+    "within_mode_warmup_profile_outputs_equal": true,
+    "eager_compiled_same_tokens": [
+      false,
+      true,
+      false,
+      true
+    ],
+    "peak_torch_allocated_bytes": 941910528,
+    "peak_torch_reserved_bytes": 1059061760
+  },
+  "execution": {
+    "capture_wall_seconds": 205.90596851799637,
+    "wall_limit_seconds": 600,
+    "worker_cpu_rlimit_seconds": 360,
+    "cpu_affinity_count": 2,
+    "compiler_jobs": 2,
+    "torch_cap_bytes": 8589934592,
+    "device_free_reserve_mib": 16384,
+    "host_free_reserve_gib": 32,
+    "resource_checks": {
+      "sampled_failure": null,
+      "admission_samples": 3,
+      "before_memory_mib": 243044,
+      "after_memory_mib": 243044,
+      "forced_process_group_cleanup": false,
+      "locks_released": true
+    },
+    "target_source_sha256": {
+      "model_executor/kernels/linear/__init__.py": "44046372c66b62c78a77872be0ec1a1510b34024615ee488d23b6ac009322bdc",
+      "model_executor/kernels/linear/fp8/cutlass.py": "618860f45cbf29fa5c19ddfdaca27d545bca16cc52b867d8a56e25e5df13beff",
+      "model_executor/kernels/linear/fp8/pytorch.py": "d4309d965d3d0b7fc501f750a26198a56c2e6e55c8581818db4a09e032cb3d6c",
+      "model_executor/kernels/linear/fp8/flashinfer.py": "ded33f998550747a7e79e2a59c75c122487a7e1358a2c7ed6c1ce1612dc49fd8",
+      "model_executor/layers/quantization/input_quant_fp8.py": "275f59a84c7741df95aafa45535b5da00db2476a08c21828cc58f82171412e98",
+      "model_executor/layers/quantization/compressed_tensors/schemes/compressed_tensors_w8a8_fp8.py": "908380c3d4e0d18d6892b4e1ecb9caa940449d429584441c1fcf76f899695e5b",
+      "model_executor/layers/quantization/compressed_tensors/compressed_tensors.py": "d79dd76c6daddf11a33b73907f4c7528e1e214f7da439e8eeaf63a943d4112d2",
+      "entrypoints/llm.py": "0aa0d1f40fc03e9ee0aed10ca2bc090f64c84c504e140e37b4ac1b83e78f9bae",
+      "config/compilation.py": "d43291dcf4f3e306453525079f37506c14776d8efd6b79071a8b929af271a017",
+      "v1/worker/gpu_worker.py": "3ec0cc5da123924a1ca94c50a1e84f5d63c2345c46a7477539d30b3a887df119",
+      "model_executor/models/transformers/base.py": "c1292208a3a6b621dd2b3bee1b9f8c8512aeec54fa6f3ba908f9f50c38d0e3a2",
+      "compilation/passes/fusion/rms_quant_fusion.py": "e166a32fc04c1d0ec7ebea24bc574220fb247beee57b7eb2f21031ef16a7a90f",
+      "compilation/passes/fusion/act_quant_fusion.py": "f0d35a7599dfcafac42a8905e4530cc9e1fdf11ede2b570156462ae58eb758ed",
+      "v1/engine/llm_engine.py": "ab4da6ec74876b169848016da289750c75b652c3aa3f0c4ce52fc94ae347ba56",
+      "model_executor/kernels/linear/fp8/base.py": "247601ce947934b26c30b84c1baa8a1ee822edcadcdc8cca8ebcd9b2b8cf9c0c",
+      "_custom_ops.py": "b849d64ac96e01f9006922d8b2e9d7dff538507529ec57939170a9d0c6f1d11c",
+      "model_executor/models/registry.py": "b5f7122f8c37ada2e654dba63be16a9855cc2196648a18ad8603ad9def9ba03a",
+      "config/attention.py": "94da69ab8064f81b2b1cb40b21ccd00f8ac822941a6195b810cc0f9cbd39101e",
+      "v1/attention/backends/triton_attn.py": "d45f6aeb7fb94b4f377b34283bfce24e4b482eb8a815b3aa8f6ddd2fc801137d"
+    },
+    "worker_sha256": "9fe21676bff3e05fdcd636e4219aa9cd39183ae5e18d9e99915d795d15887a7d",
+    "trace_sha256": "c905cc0d14f397de277af482f64de6c76f30496eb8a2f7e541b9a9cc13e136bb",
+    "archive_sha256": "1a2459dbbefe3db473969c8b49d814998e3451ac9e0a2569354cce2f1aa6e6ee",
+    "archive_bytes": 278248
+  },
+  "decision": "Do not implement a generic missing RMSNorm/SiLU token-quant fusion on this dense compiled path; existing Inductor fusion is reached.",
+  "limits": [
+    "Explicit Triton attention; default FlashInfer assets remain absent",
+    "Quantization still executes; absence of its old kernel name is not zero cost",
+    "Generated names include the CUTLASS consumer, but reviewed producer bodies contain no dot; GEMM remains external",
+    "Two of four short generations differ across modes; no accuracy improvement/regression or numerical-equivalence verdict",
+    "Separate diagnostic captures with wrappers only in eager; no matched performance or GPU-active-cost comparison",
+    "Does not qualify opaque MoE/EP kernels or another author's PR72036"
+  ]
+}
