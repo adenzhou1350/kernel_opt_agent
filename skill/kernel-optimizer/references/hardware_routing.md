@@ -1,11 +1,19 @@
 # Hardware routing and provenance
 
-The core schemas are vendor-neutral. Use an adapter only after device vendor,
-architecture and tools are discovered. Hardware evidence is fail-closed.
+For ordinary discovery and optimization, use [the hardware profiling guide](../../../hardware/PROFILING.md).
+Carry queried facts, their provenance and remaining unknowns forward. A missing
+document or instruction classification does not by itself stop a bounded bugfix,
+measurement or optimization.
+
+The formal evidence requirements below apply when the deliverable needs a
+documented bound or resource-completeness claim, or when the
+[performance-limit protocol](limit_research.md) is deliberately selected. Its
+schemas and validators remain fail-closed. Use a vendor adapter only after the
+device vendor, architecture and tools are discovered.
 
 ## Official-source gate
 
-For a new target, search vendor-official sources for four roles: programming
+For this contract, search vendor-official sources for four roles: programming
 model, instruction set, exact-architecture tuning guide and exact-device
 product specification. Archive the retrieved artifact inside the run and
 record HTTPS URL, document title/version, exact section or table locator,
@@ -26,9 +34,11 @@ Standalone microbenchmarks create `TARGET_MEASUREMENT` service evidence, not
 documented specifications.
 
 Do not use a third-party table, search-result snippet, neighboring GPU,
-architecture-name analogy or model memory. When the exact architecture is not
-documented clearly, stop model construction and ask the developer to provide
-the official document location. Preserve the missing field as unknown.
+architecture-name analogy or model memory as a documented fact. When an exact
+architecture fact is unavailable, keep it unknown and withhold the bound or
+completeness claim that depends on it. Continue useful work that does not require
+that fact; ask for an official document location only if it blocks the requested
+deliverable.
 
 For NVIDIA targets, record at least compute capability, SM count, warp size,
 register/shared-memory limits, L2 and memory size when queryable, driver, CUDA
@@ -46,13 +56,14 @@ the conclusion.  Do not substitute a counter from another architecture.
 
 ## Resource discovery
 
-Archive and disassemble the launched final binary, prove the target
-architecture embedded in it, classify every static instruction site, then run
+For this formal audit, archive and disassemble the launched final binary, prove
+the target architecture embedded in it, classify every static instruction site, then run
 `scripts/kernel_opt.py resources-discover` with the official evidence manifest. The result
 is a conservative material-resource set covering observed instruction,
 allocation, synchronization and memory boundaries. Every mapping carries its
 official document locator. An unknown SASS class or missing document role
-enters `unresolved_mappings` and blocks planning.
+enters `unresolved_mappings` and blocks the formal completeness/planning claim.
+It is not a prerequisite for every ordinary optimization or useful PR.
 
 Broad catch-all instruction classes are forbidden. A previously unseen
 mnemonic must be explicitly reviewed before any resource-completeness claim.
