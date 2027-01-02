@@ -301,6 +301,13 @@ conditional arithmetic, never an automatic certificate, PR decision or proof
 that the given implementation is optimal. For deeper conditional-bound research,
 see the existing optional performance-limit tools.
 
+The report retains each supplied work/rate value and its evidence basis, along
+with any dependency bound and observed-time basis. A fresh reader can inspect
+the arithmetic without losing those explanations; the original model file is
+still needed to check its SHA256 and additional context. The returned
+assumptions describe the calculation when it ran, even if a caller later edits
+its input list. Retained references are not independently verified evidence.
+
 ## Keep reusable knowledge, not a machine-status archive
 
 Keep raw profiles, UUIDs, host access details and environment logs local. Publish
